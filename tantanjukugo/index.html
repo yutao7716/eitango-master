@@ -17,7 +17,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans",
 header{padding:16px 16px 8px;max-width:640px;margin:0 auto}
 h1{font-size:20px;margin:0}
 header p{margin:2px 0 0;color:var(--sub);font-size:13px}
-.chip{flex:1;padding:8px 4px;border:2px solid var(--accent);background:transparent;color:var(--accent);border-radius:999px;font-size:13px;font-weight:700;cursor:pointer}
+.chip{flex:1;white-space:nowrap;min-height:44px;padding:8px 4px;border:2px solid var(--accent);background:transparent;color:var(--accent);border-radius:999px;font-size:13px;font-weight:700;cursor:pointer}
 .chip.on{background:var(--accent);color:#fff}
 nav{display:flex;gap:6px;max-width:640px;margin:8px auto;padding:0 12px}
 nav button{flex:1;padding:10px 4px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}
@@ -25,16 +25,17 @@ nav button[aria-selected=true]{background:var(--accent);border-color:var(--accen
 main{max-width:640px;margin:0 auto;padding:8px 12px 40px}
 section{display:none}section.on{display:block}
 .box{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px}
-.btn{padding:12px 18px;border-radius:12px;border:2px solid var(--accent);background:var(--accent);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.btn{min-height:46px;padding:12px 18px;border-radius:12px;border:2px solid var(--accent);background:var(--accent);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--accent)}
 .btn:disabled{opacity:.4}
 .row{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.missli{margin:10px 0 0;padding:0;list-style:none;text-align:left;font-size:15px}.missli b{font-family:"DejaVu Sans",system-ui,sans-serif}
 .cnt{text-align:center;color:var(--sub);font-size:13px;margin-bottom:8px}
 </style>
 <header><h1>🏠 英単語れんしゅう</h1><p>単元と範囲をえらんでね</p></header>
-<div style="max-width:640px;margin:8px auto 0;padding:0 12px"><select id="unit" style="width:100%;padding:10px;font-size:16px;font-weight:700;border:2px solid var(--accent);border-radius:12px;background:var(--card);color:var(--ink)"><option value="1" selected>単熟語1</option><option value="2">単熟語2</option><option value="3">単熟語3</option><option value="4">単熟語4</option><option value="5">単熟語5</option><option value="6">単熟語6</option><option value="7">単熟語7</option><option value="8">単熟語8</option><option value="9">単熟語9</option><option value="10">単熟語10</option><option value="11">単熟語11</option><option value="12">単熟語12</option><option value="13">単熟語13</option><option value="14">単熟語14</option><option value="15">単熟語15</option><option value="16">単熟語16</option><option value="17">単熟語17</option><option value="18">単熟語18</option><option value="19">単熟語19</option><option value="20">単熟語20</option><option value="0">ぜんぶの単元（320語）</option></select></div>
+<div style="max-width:640px;margin:8px auto 0;padding:0 12px"><select id="unit" style="width:100%;min-height:48px;padding:10px;font-size:16px;font-weight:700;border:2px solid var(--accent);border-radius:12px;background:var(--card);color:var(--ink)"><option value="1" selected>単熟語1</option><option value="2">単熟語2</option><option value="3">単熟語3</option><option value="4">単熟語4</option><option value="5">単熟語5</option><option value="6">単熟語6</option><option value="7">単熟語7</option><option value="8">単熟語8</option><option value="9">単熟語9</option><option value="10">単熟語10</option><option value="11">単熟語11</option><option value="12">単熟語12</option><option value="13">単熟語13</option><option value="14">単熟語14</option><option value="15">単熟語15</option><option value="16">単熟語16</option><option value="17">単熟語17</option><option value="18">単熟語18</option><option value="19">単熟語19</option><option value="20">単熟語20</option><option value="0">ぜんぶの単元（320語）</option></select></div>
 <div id="sets" style="display:flex;gap:6px;max-width:640px;margin:4px auto 0;padding:0 12px">
-<button class="chip on" data-s="1">前半（1〜8）</button><button class="chip" data-s="2">後半（9〜16）</button><button class="chip" data-s="0">両方（1〜16）</button></div>
+<button class="chip on" data-s="1">前半 1-8</button><button class="chip" data-s="2">後半 9-16</button><button class="chip" data-s="0">ぜんぶ</button><button class="chip" data-s="-1" id="chipmiss">にがて</button></div>
 <nav role="tablist">
 <button role="tab" aria-selected="true" data-t="cards">カード</button>
 <button role="tab" aria-selected="false" data-t="write">書き取り</button>
@@ -80,6 +81,7 @@ section{display:none}section.on{display:block}
 <div class="msg" id="wmsg"></div></div>
 <div class="row">
 <button class="btn ghost" id="whint">ヒント</button>
+<button class="btn ghost" id="wsay">🔊 きく</button>
 <button class="btn" id="wcheck">答えあわせ</button>
 <button class="btn ghost" id="wnext">つぎ →</button>
 </div>
@@ -100,12 +102,14 @@ section{display:none}section.on{display:block}
 
 <section id="list">
 <style>
+.hide td:nth-child(2){color:transparent;background:var(--accent2);cursor:pointer;user-select:none}.hide td:nth-child(2).show{color:inherit;background:transparent}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
 th,td{padding:10px;text-align:left;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
 th{background:var(--accent2);font-size:13px}
 td b{font-size:18px}
 td .ph{display:block;font-size:12px}
 </style>
+<div class="row" style="margin:0 0 10px"><button class="btn ghost" id="lhide">意味をかくす</button></div>
 <table><thead><tr><th>英語</th><th>意味</th></tr></thead><tbody id="tb"></tbody></table>
 </section>
 </main>
@@ -436,90 +440,127 @@ const $=s=>document.querySelector(s);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function speak(t){try{const u=new SpeechSynthesisUtterance(t.replace("~",""));u.lang="en-US";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 
+// storage
+let ST={u:1,s:1,t:"cards",miss:{}};
+try{Object.assign(ST,JSON.parse(localStorage.getItem("eitango_v2")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("eitango_v2",JSON.stringify(ST))}catch(e){}};
+const key=w=>w.u+":"+w.e;
+const isMiss=w=>!!ST.miss[key(w)];
+function addMiss(w){ST.miss[key(w)]=1;save();updMiss()}
+function okWord(w){if(ST.miss[key(w)]){delete ST.miss[key(w)];save();updMiss()}}
+function updMiss(){$("#chipmiss").textContent="にがて "+ALL.filter(w=>(!CU||w.u===CU)&&isMiss(w)).length}
+function pick(){return ALL.filter(w=>(CU?w.u===CU:true)&&(CS===-1?isMiss(w):(!CS||w.s===CS)))}
+const EMPTY='<div class="note" style="text-align:center;padding:20px 0">にがて単語はまだありません。<br>書き取りやクイズでまちがえると、ここにたまります。</div>';
+const missList=a=>a.length?`<ul class="missli">${a.map(w=>`<li><b>${w.e}</b>　${w.j}</li>`).join("")}</ul>`:"";
+
 // tabs
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
- document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
- document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===b.dataset.t));
- if(b.dataset.t==="write")wStart(); if(b.dataset.t==="quiz")qStart();
-});
+function showTab(t){
+ document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x.dataset.t===t));
+ document.querySelectorAll("section").forEach(x=>x.classList.toggle("on",x.id===t));
+ ST.t=t;save();
+ if(CS===-1){W=pick();cd=W.slice();ci=0;cflip=false;cRender();lRender();updMiss()}
+ if(t==="write")wStart(); if(t==="quiz")qStart();
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 
 // cards
 let cd=W.slice(),ci=0,cflip=false,cjp=false;
 function cRender(){
+ if(!cd.length){$("#cc").textContent="";$("#face").innerHTML=EMPTY;return}
  const w=cd[ci];$("#cc").textContent=(ci+1)+" / "+cd.length;
  const front=cjp?`<div class="jp">${w.j}</div>${w.n?`<div class="note">${w.n}</div>`:""}`:`<div class="en">${w.e}</div><div class="ph">${w.p}</div>`;
  const back=cjp?`<div class="en">${w.e}</div><div class="ph">${w.p}</div>`:`<div class="jp">${w.j}</div>${w.n?`<div class="note">${w.n}</div>`:""}`;
  $("#face").innerHTML=(cflip?back:front)+`<div class="hint">タップでうらがえす</div>`;
 }
-$("#flip").onclick=()=>{cflip=!cflip;cRender();if(!cjp&&!cflip||cjp&&cflip)speak(cd[ci].e)};
-$("#cnext").onclick=()=>{ci=(ci+1)%cd.length;cflip=false;cRender()};
-$("#cprev").onclick=()=>{ci=(ci-1+cd.length)%cd.length;cflip=false;cRender()};
-$("#cspeak").onclick=()=>speak(cd[ci].e);
+$("#flip").onclick=()=>{if(!cd.length)return;cflip=!cflip;cRender();if(!cjp&&!cflip||cjp&&cflip)speak(cd[ci].e)};
+const cMove=d=>{if(!cd.length)return;ci=(ci+d+cd.length)%cd.length;cflip=false;cRender()};
+$("#cnext").onclick=()=>cMove(1);$("#cprev").onclick=()=>cMove(-1);
+$("#cspeak").onclick=()=>{if(cd.length)speak(cd[ci].e)};
 $("#cshuf").onclick=()=>{cd=shuffle(W);ci=0;cflip=false;cRender()};
 $("#cmode").onclick=()=>{cjp=!cjp;cflip=false;$("#cmode").textContent=cjp?"表示：日本語 → 英語":"表示：英語 → 日本語";cRender()};
-cRender();
+document.addEventListener("keydown",e=>{if(document.querySelector("section.on").id!=="cards")return;
+ if(e.key==="ArrowRight")cMove(1);else if(e.key==="ArrowLeft")cMove(-1);else if(e.key===" "){e.preventDefault();$("#flip").click()}});
+let tx=null;$("#flip").addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:true});
+$("#flip").addEventListener("touchend",e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>60){e.preventDefault();cMove(dx<0?1:-1)}});
 
 // writing
 const wlet=(w,k)=>w.e.split("").map((c,i)=>c===" "?" ":c==="~"?"~":(i<k?c:"_")).join(" ");
 const norm=t=>t.toLowerCase().replace(/[~～〜]/g,"").replace(/\s+/g," ").trim();
-let wd=[],wi=0,wdone=false,wh=0,wscore=0;
-function wStart(){wd=shuffle(W);wi=0;wscore=0;wShow()}
+let wd=[],wi=0,wdone=false,wh=0,wscore=0,wmiss=[],wmissed=false;
+function wStart(list){wd=shuffle(list||W);wi=0;wscore=0;wmiss=[];wShow()}
 function wShow(){
+ if(!wd.length){$("#wjp").textContent="";$("#wnote").textContent="";$("#wl").textContent="";$("#win").style.display="none";$("#wmsg").className="msg";$("#wmsg").innerHTML=EMPTY;$("#wc").textContent="";
+  $("#wcheck").disabled=$("#whint").disabled=$("#wsay").disabled=true;$("#wnext").style.display="none";return}
+ $("#wnext").style.display="";
  if(wi>=wd.length){$("#wjp").textContent="おわり！";$("#wnote").textContent="";$("#wl").textContent="";$("#win").style.display="none";
-  $("#wmsg").className="msg ok";$("#wmsg").textContent=`${wd.length}問中 ${wscore}問 ヒントなしで正解`;$("#wc").textContent="";
-  $("#wcheck").disabled=$("#whint").disabled=true;$("#wnext").textContent="もういちど";return}
- const w=wd[wi];wdone=false;wh=0;
+  $("#wmsg").className="msg ok";$("#wmsg").innerHTML=`${wd.length}問中 ${wscore}問 ヒントなしで正解`+(wmiss.length?`<div class="note" style="font-weight:400;margin-top:8px">もういちど練習しよう</div>${missList(wmiss)}`:"<div>🎉 ぜんぶ ヒントなしで書けた！</div>");$("#wc").textContent="";
+  $("#wcheck").disabled=$("#whint").disabled=$("#wsay").disabled=true;$("#wnext").textContent=wmiss.length?"まちがえた単語だけ もういちど":"もういちど";return}
+ const w=wd[wi];wdone=false;wh=0;wmissed=false;
  $("#win").style.display="";$("#win").value="";$("#win").disabled=false;
- $("#wcheck").disabled=$("#whint").disabled=false;$("#wnext").textContent="つぎ →";
+ $("#wcheck").disabled=$("#whint").disabled=$("#wsay").disabled=false;$("#wnext").textContent="答えを見る";
  $("#wc").textContent=(wi+1)+" / "+wd.length;$("#wjp").textContent=w.j;$("#wnote").textContent="";
  $("#wl").textContent=wlet(w,0);
  $("#wmsg").textContent="";$("#wmsg").className="msg";
+ setTimeout(()=>{try{$("#win").focus({preventScroll:true})}catch(e){}},30);
 }
+function wMissOnce(){const w=wd[wi];if(!wmissed){wmissed=true;if(!wmiss.includes(w))wmiss.push(w);addMiss(w)}}
 $("#whint").onclick=()=>{const w=wd[wi];if(!w||wdone)return;wh=Math.min(wh+1,norm(w.e).length-1);
- $("#wl").textContent=wlet(w,wh)};
+ $("#wl").textContent=wlet(w,wh);try{$("#win").focus({preventScroll:true})}catch(e){}};
+$("#wsay").onclick=()=>{const w=wd[wi];if(!w||wdone)return;wh=Math.max(wh,1);speak(w.e)};
 function wCheck(){const w=wd[wi];if(!w||wdone)return;const v=norm($("#win").value);
  if(!v)return;
- if(v===norm(w.e)){wdone=true;if(wh===0)wscore++;$("#wmsg").className="msg ok";$("#wmsg").textContent="⭕ せいかい！";$("#wl").textContent=w.e.split("").join(" ");speak(w.e.replace("~",""));$("#win").disabled=true}
- else{$("#wmsg").className="msg ng";$("#wmsg").textContent="✖ もういちど（つづりを見なおそう）"}}
+ if(v===norm(w.e)){wdone=true;if(wh===0&&!wmissed){wscore++;okWord(w)}else if(!wmissed&&wh>0){wMissOnce()}
+  $("#wmsg").className="msg ok";$("#wmsg").textContent="⭕ せいかい！";$("#wl").textContent=w.e.split("").join(" ");speak(w.e);$("#win").disabled=true;$("#wnext").textContent="つぎ →"}
+ else{wMissOnce();$("#wmsg").className="msg ng";$("#wmsg").textContent="✖ もういちど（つづりを見なおそう）";$("#win").select()}}
 $("#wcheck").onclick=wCheck;
 $("#win").addEventListener("keydown",e=>{if(e.key==="Enter"){wdone?$("#wnext").click():wCheck()}});
-$("#wnext").onclick=()=>{if(wi>=wd.length){wStart();return}
- if(!wdone){const w=wd[wi];$("#wmsg").className="msg ng";$("#wmsg").textContent="答え："+w.e;$("#wl").textContent=w.e.split("").join(" ");wdone=true;$("#win").disabled=true;return}
+$("#wnext").onclick=()=>{
+ if(wi>=wd.length){wStart(wmiss.length?wmiss.slice():null);return}
+ if(!wdone){const w=wd[wi];wMissOnce();$("#wmsg").className="msg ng";$("#wmsg").textContent="答え："+w.e;$("#wl").textContent=w.e.split("").join(" ");wdone=true;$("#win").disabled=true;$("#wnext").textContent="つぎ →";return}
  wi++;wShow()};
 
 // quiz
-let qd=[],qi=0,qs=0,qans=false;
-function qStart(){qd=shuffle(W);qi=0;qs=0;qShow()}
+let qd=[],qi=0,qs=0,qans=false,qmiss=[];
+function qStart(list){qd=shuffle(list||W);qi=0;qs=0;qmiss=[];qShow()}
 function qShow(){
  qans=false;$("#qnext").disabled=true;
- if(qi>=qd.length){$("#qc").textContent="";$("#qbox").innerHTML=`<div class="note" style="text-align:center">けっか</div><div class="big">${qs} / ${qd.length}</div><div class="row"><button class="btn" id="qre">もういちど</button></div>`;
-  $("#qre").onclick=qStart;$("#qnext").style.display="none";return}
+ if(!qd.length){$("#qc").textContent="";$("#qbox").innerHTML=EMPTY;$("#qnext").style.display="none";return}
+ if(qi>=qd.length){$("#qc").textContent="";$("#qbox").innerHTML=`<div class="note" style="text-align:center">けっか</div><div class="big">${qs} / ${qd.length}</div>${qmiss.length?`<div class="note" style="margin-top:8px">まちがえた単語</div>${missList(qmiss)}`:'<div style="text-align:center;font-weight:800;margin-top:8px">🎉 ぜんぶ せいかい！</div>'}<div class="row"><button class="btn" id="qre">${qmiss.length?"まちがえた単語だけ もういちど":"もういちど"}</button></div>`;
+  const ml=qmiss.slice();$("#qre").onclick=()=>qStart(ml.length?ml:null);$("#qnext").style.display="none";return}
  $("#qnext").style.display="";$("#qc").textContent=(qi+1)+" / "+qd.length;
- const w=qd[qi],toEn=qi%2===0;
- const pool=shuffle(W.filter(x=>x!==w)).slice(0,3).concat(w);const opts=shuffle(pool);
- $("#qbox").innerHTML=`<div class="prompt" style="text-align:center"><div class="note">${toEn?"この意味の英語は？":"この英語の意味は？"}</div><div class="${toEn?"jp":"en"}" style="font-size:32px;font-weight:800">${toEn?w.j:w.e}</div></div><div class="opts"></div>`;
+ const w=qd[qi],toEn=qi%2===0,txt=o=>toEn?o.e:o.j;
+ const seen=new Set([txt(w)]);const picked=[];
+ for(const x of shuffle(ALL.filter(y=>y!==w&&y.u===w.u)).concat(shuffle(ALL.filter(y=>y.u!==w.u)))){
+  const t=txt(x);if(seen.has(t))continue;seen.add(t);picked.push(x);if(picked.length>=3)break}
+ const opts=shuffle(picked.concat(w));
+ $("#qbox").innerHTML=`<div class="prompt" style="text-align:center"><div class="note">${toEn?"この意味の英語は？":"この英語の意味は？"}</div><div class="${toEn?"jp":"en"}" style="font-size:32px;font-weight:800">${toEn?w.j:w.e}</div>${toEn?"":`<div class="ph">${w.p}</div>`}</div><div class="opts"></div>`;
  const box=$(".opts");
- opts.forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=toEn?o.e:o.j;
-  b.onclick=()=>{if(qans)return;qans=true;const ok=o===w;if(ok)qs++;b.classList.add(ok?"ok":"ng");
-   if(!ok)[...box.children].forEach(c=>{if(c.textContent===(toEn?w.e:w.j))c.classList.add("ok")});
-   speak(w.e);$("#qnext").disabled=false};box.appendChild(b)});
+ opts.forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=txt(o);
+  b.onclick=()=>{if(qans)return;qans=true;const ok=o===w;if(ok){qs++;okWord(w)}else{qmiss.push(w);addMiss(w)}b.classList.add(ok?"ok":"ng");
+   if(!ok)[...box.children].forEach(c=>{if(c.textContent===txt(w))c.classList.add("ok")});
+   speak(w.e);$("#qnext").disabled=false;$("#qnext").focus({preventScroll:true})};box.appendChild(b)});
 }
 $("#qnext").onclick=()=>{qi++;qShow()};
 
 // list
-function lRender(){$("#tb").innerHTML=W.map(w=>`<tr><td><b>${w.e}</b><span class="ph">${w.p}</span></td><td>${w.j}${w.n?`<div class="ph">${w.n}</div>`:""}</td></tr>`).join("")}
-lRender();
+let lhide=false;
+function lRender(){$("#tb").innerHTML=W.length?W.map(w=>`<tr><td><b>${w.e}</b><span class="ph">${w.p}</span></td><td>${w.j}${w.n?`<div class="ph">${w.n}</div>`:""}</td></tr>`).join(""):`<tr><td colspan="2">${EMPTY}</td></tr>`;
+ $("#tb").classList.toggle("hide",lhide)}
+$("#tb").addEventListener("click",e=>{const td=e.target.closest("td");if(lhide&&td&&td.cellIndex===1)td.classList.toggle("show")});
+$("#lhide").onclick=()=>{lhide=!lhide;$("#lhide").textContent=lhide?"意味をひょうじ":"意味をかくす";lRender()};
 function apply(){
- W=ALL.filter(w=>(!CU||w.u===CU)&&(!CS||w.s===CS));
- cd=W.slice();ci=0;cflip=false;cRender();lRender();
+ W=pick();cd=W.slice();ci=0;cflip=false;cRender();lRender();updMiss();
  const on=document.querySelector("section.on").id;
  if(on==="write")wStart();if(on==="quiz")qStart();
 }
-document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
- document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));
- CS=+b.dataset.s;apply();
-});
-$("#unit").onchange=e=>{CU=+e.target.value;apply()};
+function setChips(){document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",+x.dataset.s===CS))}
+document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{CS=+b.dataset.s;ST.s=CS;save();setChips();apply()});
+$("#unit").onchange=e=>{CU=+e.target.value;ST.u=CU;save();apply()};
+// 起動
+CU=+ST.u;CS=+ST.s;if(![0,1,2,-1].includes(CS))CS=1;if(CU<0||CU>20||isNaN(CU))CU=1;
+$("#unit").value=String(CU);setChips();
+W=pick();cd=W.slice();ci=0;cRender();lRender();updMiss();
+showTab(["cards","write","quiz","list"].includes(ST.t)?ST.t:"cards");
 </script>
 </body>
 </html>
