@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>英単語れんしゅう：家族（単熟語1）</title>
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#3a2e22;--sub:#8a7a68;--accent:#e8820c;--accent2:#fde3bd;--ok:#2e9e5b;--ng:#d6453d;--line:#ecd9bd}
+@media (prefers-color-scheme:dark){:root{--bg:#1f1a14;--card:#2b241c;--ink:#f5ebdd;--sub:#b3a48f;--accent:#f29a2e;--accent2:#4a3820;--ok:#4cc380;--ng:#ef6b63;--line:#42372a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:16px 16px 8px;max-width:640px;margin:0 auto}
+h1{font-size:20px;margin:0}
+header p{margin:2px 0 0;color:var(--sub);font-size:13px}
+.chip{flex:1;padding:8px 4px;border:2px solid var(--accent);background:transparent;color:var(--accent);border-radius:999px;font-size:13px;font-weight:700;cursor:pointer}
+.chip.on{background:var(--accent);color:#fff}
+nav{display:flex;gap:6px;max-width:640px;margin:8px auto;padding:0 12px}
+nav button{flex:1;padding:10px 4px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}
+nav button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+main{max-width:640px;margin:0 auto;padding:8px 12px 40px}
+section{display:none}section.on{display:block}
+.box{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px}
+.btn{padding:12px 18px;border-radius:12px;border:2px solid var(--accent);background:var(--accent);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.4}
+.row{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.cnt{text-align:center;color:var(--sub);font-size:13px;margin-bottom:8px}
+</style>
+<header><h1>🏠 英単語れんしゅう</h1><p>単元と範囲をえらんでね</p></header>
+<div style="max-width:640px;margin:8px auto 0;padding:0 12px"><select id="unit" style="width:100%;padding:10px;font-size:16px;font-weight:700;border:2px solid var(--accent);border-radius:12px;background:var(--card);color:var(--ink)"><option value="1" selected>単熟語1</option><option value="2">単熟語2</option><option value="3">単熟語3</option><option value="4">単熟語4</option><option value="5">単熟語5</option><option value="6">単熟語6</option><option value="7">単熟語7</option><option value="8">単熟語8</option><option value="9">単熟語9</option><option value="10">単熟語10</option><option value="11">単熟語11</option><option value="12">単熟語12</option><option value="13">単熟語13</option><option value="14">単熟語14</option><option value="15">単熟語15</option><option value="16">単熟語16</option><option value="17">単熟語17</option><option value="18">単熟語18</option><option value="19">単熟語19</option><option value="20">単熟語20</option><option value="0">ぜんぶの単元（320語）</option></select></div>
+<div id="sets" style="display:flex;gap:6px;max-width:640px;margin:4px auto 0;padding:0 12px">
+<button class="chip on" data-s="1">前半（1〜8）</button><button class="chip" data-s="2">後半（9〜16）</button><button class="chip" data-s="0">両方（1〜16）</button></div>
+<nav role="tablist">
+<button role="tab" aria-selected="true" data-t="cards">カード</button>
+<button role="tab" aria-selected="false" data-t="write">書き取り</button>
+<button role="tab" aria-selected="false" data-t="quiz">クイズ</button>
+<button role="tab" aria-selected="false" data-t="list">一覧</button>
+</nav>
+<main>
+
+<section id="cards" class="on">
+<style>
+.flip{perspective:900px;cursor:pointer}
+.face{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.en{font-size:40px;font-weight:800;word-break:break-all}
+.ph{color:var(--sub);font-size:16px;font-family:"DejaVu Sans","Segoe UI",sans-serif}
+.jp{font-size:34px;font-weight:800}
+.note{color:var(--sub);font-size:15px}
+.hint{color:var(--sub);font-size:13px;margin-top:10px}
+</style>
+<div class="cnt" id="cc"></div>
+<div class="flip" id="flip"><div class="box face" id="face"></div></div>
+<div class="row">
+<button class="btn ghost" id="cprev">← まえ</button>
+<button class="btn ghost" id="cspeak">🔊 発音</button>
+<button class="btn" id="cnext">つぎ →</button>
+</div>
+<div class="row"><button class="btn ghost" id="cmode">表示：英語 → 日本語</button><button class="btn ghost" id="cshuf">シャッフル</button></div>
+</section>
+
+<section id="write">
+<style>
+.prompt{text-align:center}
+.prompt .jp{font-size:30px}
+#win{width:100%;font-size:28px;padding:12px;border:3px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-align:center;font-family:"DejaVu Sans",system-ui,sans-serif;margin-top:14px}
+#win:focus{outline:none;border-color:var(--accent)}
+.msg{min-height:28px;text-align:center;font-weight:800;font-size:18px;margin-top:10px}
+.msg.ok{color:var(--ok)}.msg.ng{color:var(--ng)}
+.letters{letter-spacing:6px;font-size:26px;font-family:"DejaVu Sans Mono",monospace;text-align:center;color:var(--sub);margin-top:10px;min-height:36px}
+</style>
+<div class="cnt" id="wc"></div>
+<div class="box prompt"><div class="note">この意味の英語を書こう</div><div class="jp" id="wjp"></div><div class="note" id="wnote"></div>
+<div class="letters" id="wl"></div>
+<input id="win" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ここに入力">
+<div class="msg" id="wmsg"></div></div>
+<div class="row">
+<button class="btn ghost" id="whint">ヒント</button>
+<button class="btn" id="wcheck">答えあわせ</button>
+<button class="btn ghost" id="wnext">つぎ →</button>
+</div>
+</section>
+
+<section id="quiz">
+<style>
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{padding:14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:20px;font-weight:700;cursor:pointer;text-align:center}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.ng{background:var(--ng);border-color:var(--ng);color:#fff}
+.big{font-size:56px;font-weight:800;text-align:center;color:var(--accent)}
+</style>
+<div class="cnt" id="qc"></div>
+<div class="box" id="qbox"></div>
+<div class="row"><button class="btn" id="qnext" disabled>つぎ →</button></div>
+</section>
+
+<section id="list">
+<style>
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{padding:10px;text-align:left;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+th{background:var(--accent2);font-size:13px}
+td b{font-size:18px}
+td .ph{display:block;font-size:12px}
+</style>
+<table><thead><tr><th>英語</th><th>意味</th></tr></thead><tbody id="tb"></tbody></table>
+</section>
+</main>
+
+<script>
+const ALL=[{"e":"family","p":"[fǽm(ə)li]","j":"家族","n":"","u":1,"s":1},
+{"e":"parents","p":"[pé(ə)r(ə)nt]","j":"両親","n":"単数：parent 親","u":1,"s":1},
+{"e":"grandparents","p":"[grǽn(d)pè(ə)r(ə)nt]","j":"祖父母","n":"単数：grandparent 祖父、祖母","u":1,"s":1},
+{"e":"grandfather","p":"[grǽn(d)fɑ̀ːðər]","j":"おじいさん、祖父","n":"≒ grandpa おじいちゃん","u":1,"s":1},
+{"e":"grandmother","p":"[grǽn(d)mʌ̀ðər]","j":"おばあさん、祖母","n":"≒ grandma おばあちゃん","u":1,"s":1},
+{"e":"aunt","p":"[ænt]","j":"おば","n":"⇔ uncle おじ","u":1,"s":1},
+{"e":"uncle","p":"[ʌ́ŋkl]","j":"おじ","n":"⇔ aunt おば","u":1,"s":1},
+{"e":"pet","p":"[pet]","j":"ペット","n":"","u":1,"s":1},
+{"e":"but","p":"[bʌt]","j":"しかし","n":"","u":1,"s":2},
+{"e":"children","p":"[tʃíldr(ə)n]","j":"子どもたち","n":"単数：child 子ども","u":1,"s":2},
+{"e":"daughter","p":"[dɔ́ːtər]","j":"むすめ","n":"⇔ son 息子","u":1,"s":2},
+{"e":"happy","p":"[hǽpi]","j":"幸せな；うれしい","n":"","u":1,"s":2},
+{"e":"son","p":"[sʌn]","j":"息子","n":"⇔ daughter むすめ","u":1,"s":2},
+{"e":"than","p":"[ðæn]","j":"～よりも","n":"（形容詞、副詞の比較級の後に用いて）","u":1,"s":2},
+{"e":"look like ~","p":"","j":"～に似ている","n":"","u":1,"s":2},
+{"e":"play with ~","p":"","j":"～と遊ぶ、～を使って遊ぶ","n":"","u":1,"s":2},
+{"e":"breakfast","p":"[brékfəst]","j":"朝食","n":"","u":2,"s":1},
+{"e":"bedroom","p":"[bédruːm]","j":"寝室","n":"","u":2,"s":1},
+{"e":"window","p":"[wíndou]","j":"窓","n":"","u":2,"s":1},
+{"e":"door","p":"[dɔːr]","j":"ドア","n":"","u":2,"s":1},
+{"e":"sleepy","p":"[slíːpi]","j":"ねむい","n":"","u":2,"s":1},
+{"e":"shirt","p":"[ʃəːrt]","j":"シャツ","n":"","u":2,"s":1},
+{"e":"wake up","p":"","j":"起きる、目が覚める","n":"","u":2,"s":1},
+{"e":"take a shower","p":"","j":"シャワーを浴びる","n":"","u":2,"s":1},
+{"e":"bathroom","p":"[bǽθruːm]","j":"浴室；トイレ","n":"","u":2,"s":2},
+{"e":"before","p":"[bifɔ́ːr]","j":"～の前に","n":"⇔ after ～の後に ／ 〔接〕～する前に","u":2,"s":2},
+{"e":"brush","p":"[brʌʃ]","j":"にブラシをかける；をみがく","n":"〔名〕ブラシ","u":2,"s":2},
+{"e":"early","p":"[ə́ːrli]","j":"早い","n":"〔副〕早く","u":2,"s":2},
+{"e":"near","p":"[niər]","j":"～の近くに","n":"⇔ far ～の遠くに ／ 〔形〕近い","u":2,"s":2},
+{"e":"on","p":"[ɑ(ː)n]","j":"（場所を示して）～の上に；（日時を示して）～に","n":"","u":2,"s":2},
+{"e":"quickly","p":"[kwíkli]","j":"すぐに；すばやく、速く","n":"★ quick〔形〕速い","u":2,"s":2},
+{"e":"ready","p":"[rédi]","j":"用意ができて","n":"","u":2,"s":2},
+{"e":"school","p":"[skuːl]","j":"学校","n":"","u":3,"s":1},
+{"e":"uniform","p":"[júːnifɔːrm]","j":"制服；ユニフォーム","n":"","u":3,"s":1},
+{"e":"run","p":"[rʌn]","j":"走る","n":"〔過〕ran","u":3,"s":1},
+{"e":"bike","p":"[baik]","j":"自転車","n":"","u":3,"s":1},
+{"e":"ride","p":"[raid]","j":"（に）乗る","n":"〔過〕rode","u":3,"s":1},
+{"e":"street","p":"[striːt]","j":"通り、道","n":"","u":3,"s":1},
+{"e":"heavy","p":"[hévi]","j":"重い","n":"⇔ light 軽い","u":3,"s":1},
+{"e":"be late for ~","p":"","j":"～に遅刻する","n":"","u":3,"s":1},
+{"e":"classmate","p":"[klǽsmeit]","j":"同級生、クラスメート","n":"","u":3,"s":2},
+{"e":"see","p":"[siː]","j":"に会う；が見える","n":"＝ meet ／ 〔過〕saw","u":3,"s":2},
+{"e":"soon","p":"[suːn]","j":"まもなく","n":"","u":3,"s":2},
+{"e":"stop","p":"[sta(ː)p]","j":"止まる；を止める","n":"★ stop doing ～することをやめる","u":3,"s":2},
+{"e":"together","p":"[təgéðər]","j":"一緒に","n":"","u":3,"s":2},
+{"e":"walk","p":"[wɔːk]","j":"歩く","n":"","u":3,"s":2},
+{"e":"get to ~","p":"","j":"～に着く","n":"＝ arrive at ~","u":3,"s":2},
+{"e":"say hello to ~","p":"","j":"～によろしくと言う","n":"","u":3,"s":2},
+{"e":"teacher","p":"[tíːtʃər]","j":"先生、教師","n":"","u":4,"s":1},
+{"e":"student","p":"[stjúːd(ə)nt]","j":"学生、生徒","n":"","u":4,"s":1},
+{"e":"difficult","p":"[dífik(ə)lt]","j":"難しい、困難な","n":"＝ hard ／ ⇔ easy 簡単な","u":4,"s":1},
+{"e":"easy","p":"[íːzi]","j":"簡単な","n":"⇔ difficult 難しい、困難な","u":4,"s":1},
+{"e":"question","p":"[kwéstʃ(ə)n]","j":"質問、問い；（試験などの）問題","n":"⇔ answer 答え","u":4,"s":1},
+{"e":"notebook","p":"[nóutbuk]","j":"ノート","n":"","u":4,"s":1},
+{"e":"textbook","p":"[tékstbuk]","j":"教科書","n":"","u":4,"s":1},
+{"e":"dictionary","p":"[díkʃəneri]","j":"辞書","n":"","u":4,"s":1},
+{"e":"answer","p":"[ǽnsər]","j":"（に）答える","n":"⇔ ask （を）たずねる ／ 〔名〕答え ／ ⇔ question 質問","u":4,"s":2},
+{"e":"art","p":"[ɑːrt]","j":"美術、芸術","n":"","u":4,"s":2},
+{"e":"history","p":"[híst(ə)ri]","j":"歴史","n":"","u":4,"s":2},
+{"e":"math","p":"[mæθ]","j":"数学","n":"★ mathematics の略","u":4,"s":2},
+{"e":"science","p":"[sáiəns]","j":"理科、科学","n":"","u":4,"s":2},
+{"e":"subject","p":"[sʌ́bdʒekt]","j":"科目、教科；件名","n":"","u":4,"s":2},
+{"e":"test","p":"[test]","j":"テスト、試験","n":"","u":4,"s":2},
+{"e":"give up","p":"","j":"あきらめる；やめる","n":"","u":4,"s":2},
+{"e":"college","p":"[ká(ː)lidʒ]","j":"大学、単科大学","n":"≒ university （総合）大学","u":5,"s":1},
+{"e":"learn","p":"[ləːrn]","j":"（を）学ぶ、を習う","n":"","u":5,"s":1},
+{"e":"speech","p":"[spiːtʃ]","j":"演説、スピーチ","n":"","u":5,"s":1},
+{"e":"artist","p":"[ɑ́ːrtist]","j":"芸術家；画家","n":"","u":5,"s":1},
+{"e":"pilot","p":"[páilət]","j":"パイロット、操縦士","n":"","u":5,"s":1},
+{"e":"all over the world","p":"","j":"世界中で、世界中の","n":"","u":5,"s":1},
+{"e":"listen to ~","p":"","j":"～を聞く","n":"","u":5,"s":1},
+{"e":"think of ~","p":"","j":"～のことを考える","n":"","u":5,"s":1},
+{"e":"become","p":"[bikʌ́m]","j":"になる","n":"〔過〕became","u":5,"s":2},
+{"e":"can","p":"[kæn]","j":"～することができる；～してもよい","n":"〔過〕could","u":5,"s":2},
+{"e":"in","p":"[in]","j":"（場所・位置を示して）～の中に[で]；～で；（時間を示して）～に","n":"","u":5,"s":2},
+{"e":"really","p":"[ríː(ə)li]","j":"本当に","n":"","u":5,"s":2},
+{"e":"send","p":"[send]","j":"を送る","n":"〔過〕sent","u":5,"s":2},
+{"e":"will","p":"[wil]","j":"～でしょう、～だろう；～するつもりだ","n":"〔過〕would","u":5,"s":2},
+{"e":"letter","p":"[létər]","j":"手紙","n":"","u":5,"s":2},
+{"e":"in the future","p":"","j":"将来","n":"","u":5,"s":2},
+{"e":"library","p":"[láibreri]","j":"図書館","n":"","u":6,"s":1},
+{"e":"book","p":"[buk]","j":"本","n":"","u":6,"s":1},
+{"e":"help","p":"[help]","j":"（を）手伝う、（を）助ける","n":"","u":6,"s":1},
+{"e":"desk","p":"[desk]","j":"（引き出し付きの事務用、勉強用の）机","n":"","u":6,"s":1},
+{"e":"ask","p":"[æsk]","j":"（を）たずねる","n":"⇔ answer （に）答える","u":6,"s":1},
+{"e":"read","p":"[riːd]","j":"（を）読む","n":"〔過〕read","u":6,"s":1},
+{"e":"finish","p":"[fíniʃ]","j":"を終える；終わる","n":"","u":6,"s":1},
+{"e":"story","p":"[stɔ́ːri]","j":"物語、話","n":"","u":6,"s":1},
+{"e":"after","p":"[ǽftər]","j":"～の後に","n":"⇔ before ～の前に ／ 〔接〕～した後で","u":6,"s":2},
+{"e":"also","p":"[ɔ́ːlsou]","j":"～もまた","n":"＝ too","u":6,"s":2},
+{"e":"always","p":"[ɔ́ːlweiz]","j":"いつも","n":"","u":6,"s":2},
+{"e":"from","p":"[frʌm]","j":"（場所・時間を示して）～から；～出身で","n":"","u":6,"s":2},
+{"e":"homework","p":"[hóumwəːrk]","j":"宿題","n":"","u":6,"s":2},
+{"e":"teach","p":"[tiːtʃ]","j":"を教える","n":"","u":6,"s":2},
+{"e":"for example","p":"","j":"たとえば","n":"","u":6,"s":2},
+{"e":"have to do","p":"","j":"～しなければならない","n":"","u":6,"s":2},
+{"e":"badminton","p":"[bǽdmint(ə)n]","j":"バドミントン","n":"","u":7,"s":1},
+{"e":"win","p":"[win]","j":"（に）勝つ","n":"〔過〕won","u":7,"s":1},
+{"e":"baseball","p":"[béisbɔːl]","j":"野球","n":"","u":7,"s":1},
+{"e":"basketball","p":"[bǽskətbɔːl]","j":"バスケットボール；バスケットボールのボール","n":"","u":7,"s":1},
+{"e":"volleyball","p":"[vá(ː)libɔːl]","j":"バレーボール；バレーボールのボール","n":"","u":7,"s":1},
+{"e":"tired","p":"[taiərd]","j":"つかれた","n":"","u":7,"s":1},
+{"e":"soccer","p":"[sá(ː)kər]","j":"サッカー","n":"","u":7,"s":1},
+{"e":"pool","p":"[puːl]","j":"プール","n":"","u":7,"s":1},
+{"e":"about","p":"[əbáut]","j":"～について（の）","n":"〔副〕約～","u":7,"s":2},
+{"e":"change","p":"[tʃeindʒ]","j":"を着がえる；を変える；変わる","n":"〔名〕変化","u":7,"s":2},
+{"e":"club","p":"[klʌb]","j":"クラブ、部","n":"","u":7,"s":2},
+{"e":"game","p":"[geim]","j":"試合；ゲーム","n":"","u":7,"s":2},
+{"e":"group","p":"[gruːp]","j":"グループ、集団","n":"","u":7,"s":2},
+{"e":"member","p":"[mémbər]","j":"部員、一員、メンバー","n":"","u":7,"s":2},
+{"e":"practice","p":"[prǽktis]","j":"を練習する","n":"〔名〕練習","u":7,"s":2},
+{"e":"team","p":"[tiːm]","j":"チーム、組","n":"","u":7,"s":2},
+{"e":"hungry","p":"[hʌ́ŋgri]","j":"空腹の","n":"","u":8,"s":1},
+{"e":"clean","p":"[kliːn]","j":"をきれいにする","n":"〔形〕きれいな、清潔な","u":8,"s":1},
+{"e":"dinner","p":"[dínər]","j":"夕食、ディナー","n":"","u":8,"s":1},
+{"e":"chicken","p":"[tʃíkin]","j":"チキン、とり肉；ニワトリ","n":"","u":8,"s":1},
+{"e":"make","p":"[meik]","j":"を作る","n":"〔過〕made","u":8,"s":1},
+{"e":"dish","p":"[diʃ]","j":"皿、食器類；料理","n":"〔複〕dishes","u":8,"s":1},
+{"e":"cut","p":"[kʌt]","j":"を切る","n":"〔過〕cut","u":8,"s":1},
+{"e":"boil","p":"[bɔil]","j":"をゆでる、を沸かす；沸く","n":"","u":8,"s":1},
+{"e":"best","p":"[best]","j":"（well の最上級）最もよく、いちばん","n":"〔形〕（good, well の最上級）最もよい","u":8,"s":2},
+{"e":"for","p":"[fɔːr]","j":"～のために；（時間・距離を示して）～の間","n":"","u":8,"s":2},
+{"e":"hard","p":"[hɑːrd]","j":"一生懸命に","n":"〔形〕難しい；かたい","u":8,"s":2},
+{"e":"so","p":"[sou]","j":"だから","n":"〔副〕それほど；そのように；とても ／ ＝ very","u":8,"s":2},
+{"e":"a cup of ~","p":"","j":"カップ1杯の～","n":"","u":8,"s":2},
+{"e":"a kind of ~","p":"","j":"一種の～；～のようなもの","n":"","u":8,"s":2},
+{"e":"as ~ as …","p":"","j":"…と比べて同じくらい～","n":"","u":8,"s":2},
+{"e":"need to do","p":"","j":"～する必要がある","n":"","u":8,"s":2},
+{"e":"TV","p":"[tìːvíː]","j":"テレビ","n":"★ television の略","u":9,"s":1},
+{"e":"picture","p":"[píktʃər]","j":"絵；写真","n":"","u":9,"s":1},
+{"e":"phone","p":"[foun]","j":"電話；電話機","n":"★ telephone, smartphone などの略","u":9,"s":1},
+{"e":"DVD","p":"[dìːviːdíː]","j":"DVD","n":"","u":9,"s":1},
+{"e":"snack","p":"[snæk]","j":"スナック、軽食","n":"","u":9,"s":1},
+{"e":"draw","p":"[drɔː]","j":"（絵）をかく；（線）を引く","n":"〔過〕drew","u":9,"s":1},
+{"e":"watch","p":"[wɑ(ː)tʃ]","j":"を（じっと）見る","n":"〔名〕腕時計","u":9,"s":1},
+{"e":"sofa","p":"[sóufə]","j":"ソファー","n":"","u":9,"s":1},
+{"e":"because","p":"[bikɔ́(ː)z]","j":"（なぜなら）～だから","n":"","u":9,"s":2},
+{"e":"free","p":"[friː]","j":"ひまな；自由な","n":"⇔ busy いそがしい","u":9,"s":2},
+{"e":"last","p":"[læst]","j":"この前の；最後の","n":"★ last year 去年","u":9,"s":2},
+{"e":"late","p":"[leit]","j":"遅く；遅れて","n":"〔形〕遅い；遅れた","u":9,"s":2},
+{"e":"night","p":"[nait]","j":"夜、晩","n":"★ at night 夜に","u":9,"s":2},
+{"e":"now","p":"[nau]","j":"今；今すぐに","n":"","u":9,"s":2},
+{"e":"tomorrow","p":"[təmɑ́(ː)rou]","j":"あした（は）","n":"〔名〕あした","u":9,"s":2},
+{"e":"talk about ~","p":"","j":"～について話す","n":"","u":9,"s":2},
+{"e":"station","p":"[stéiʃ(ə)n]","j":"駅","n":"","u":10,"s":1},
+{"e":"bank","p":"[bæŋk]","j":"銀行","n":"","u":10,"s":1},
+{"e":"museum","p":"[mju(ː)zí(ː)əm]","j":"博物館、美術館","n":"","u":10,"s":1},
+{"e":"building","p":"[bíldiŋ]","j":"建物、ビル","n":"","u":10,"s":1},
+{"e":"taxi","p":"[tǽksi]","j":"タクシー","n":"","u":10,"s":1},
+{"e":"bookstore","p":"[búkstɔːr]","j":"書店","n":"","u":10,"s":1},
+{"e":"theater","p":"[θí(ː)ətər]","j":"劇場；映画館","n":"","u":10,"s":1},
+{"e":"hotel","p":"[houtél]","j":"ホテル","n":"","u":10,"s":1},
+{"e":"across","p":"[əkrɔ́(ː)s]","j":"～の向こう側に；～を横切って","n":"","u":10,"s":2},
+{"e":"cafeteria","p":"[kæfətí(ə)riə]","j":"カフェテリア","n":"","u":10,"s":2},
+{"e":"car","p":"[kɑːr]","j":"車","n":"","u":10,"s":2},
+{"e":"map","p":"[mæp]","j":"地図","n":"","u":10,"s":2},
+{"e":"tell","p":"[tel]","j":"を教える；（を）話す","n":"","u":10,"s":2},
+{"e":"town","p":"[taun]","j":"町","n":"","u":10,"s":2},
+{"e":"turn","p":"[təːrn]","j":"（を）曲がる；（の）向きを変える","n":"","u":10,"s":2},
+{"e":"way","p":"[wei]","j":"道；方法；方向","n":"","u":10,"s":2},
+{"e":"supermarket","p":"[súːpərmɑ̀ːrkət]","j":"スーパーマーケット","n":"","u":11,"s":1},
+{"e":"meat","p":"[miːt]","j":"（食用の）肉","n":"","u":11,"s":1},
+{"e":"vegetable","p":"[védʒtəbl]","j":"野菜","n":"","u":11,"s":1},
+{"e":"buy","p":"[bai]","j":"を買う","n":"⇔ sell を売る ／ 〔過〕bought","u":11,"s":1},
+{"e":"fruit","p":"[fruːt]","j":"果物","n":"","u":11,"s":1},
+{"e":"cheese","p":"[tʃiːz]","j":"チーズ","n":"","u":11,"s":1},
+{"e":"sale","p":"[seil]","j":"特売；販売","n":"★ on sale 売り出し中で；特売で","u":11,"s":1},
+{"e":"look for ~","p":"","j":"～を探す","n":"","u":11,"s":1},
+{"e":"food","p":"[fuːd]","j":"食べ物、食品","n":"","u":11,"s":2},
+{"e":"money","p":"[mʌ́ni]","j":"お金","n":"","u":11,"s":2},
+{"e":"one","p":"[wʌn]","j":"もの；（前に述べた数えられる名詞の代わりとして）1つ","n":"〔名〕1　〔形〕1つの","u":11,"s":2},
+{"e":"sell","p":"[sel]","j":"を売る；（店などが）を売っている","n":"","u":11,"s":2},
+{"e":"thing","p":"[θiŋ]","j":"物；こと","n":"","u":11,"s":2},
+{"e":"today","p":"[tədéi]","j":"きょう（は）","n":"〔名〕きょう","u":11,"s":2},
+{"e":"want","p":"[wɑ(ː)nt]","j":"がほしい、を望む","n":"","u":11,"s":2},
+{"e":"go shopping","p":"","j":"買い物に行く","n":"","u":11,"s":2},
+{"e":"shop","p":"[ʃɑ(ː)p]","j":"店","n":"","u":12,"s":1},
+{"e":"floor","p":"[flɔːr]","j":"階；ゆか","n":"","u":12,"s":1},
+{"e":"dress","p":"[dres]","j":"ドレス、服装","n":"","u":12,"s":1},
+{"e":"expensive","p":"[ikspénsiv]","j":"高価な","n":"","u":12,"s":1},
+{"e":"clothes","p":"[klouz]","j":"衣服","n":"","u":12,"s":1},
+{"e":"jacket","p":"[dʒǽkit]","j":"ジャケット、上着","n":"","u":12,"s":1},
+{"e":"salesclerk","p":"[séilzklə̀ːrk]","j":"（米）店員","n":"","u":12,"s":1},
+{"e":"shoe","p":"[ʃuː]","j":"（ふつう shoes で）くつ","n":"★ a pair of shoes くつ1足","u":12,"s":1},
+{"e":"another","p":"[ənʌ́ðər]","j":"別の；もう1つの","n":"〔代〕もう1つ","u":12,"s":2},
+{"e":"different","p":"[dífə(r)(ə)nt]","j":"いろいろな；ちがった","n":"","u":12,"s":2},
+{"e":"nice","p":"[nais]","j":"すてきな；親切な","n":"＝ kind","u":12,"s":2},
+{"e":"open","p":"[óup(ə)n]","j":"開く；を開く","n":"〔形〕開いた","u":12,"s":2},
+{"e":"other","p":"[ʌ́ðər]","j":"ほかの；別の","n":"★ the other（2つのうちで）もう一方の","u":12,"s":2},
+{"e":"same","p":"[seim]","j":"同じ","n":"","u":12,"s":2},
+{"e":"show","p":"[ʃou]","j":"を見せる","n":"","u":12,"s":2},
+{"e":"size","p":"[saiz]","j":"サイズ、大きさ","n":"","u":12,"s":2},
+{"e":"bring","p":"[briŋ]","j":"を持ってくる","n":"〔過〕brought","u":13,"s":1},
+{"e":"pizza","p":"[píːtsə]","j":"ピザ","n":"","u":13,"s":1},
+{"e":"salad","p":"[sǽləd]","j":"サラダ","n":"","u":13,"s":1},
+{"e":"sandwich","p":"[sǽn(d)witʃ]","j":"サンドイッチ","n":"","u":13,"s":1},
+{"e":"steak","p":"[steik]","j":"ステーキ","n":"","u":13,"s":1},
+{"e":"spaghetti","p":"[spəgéti]","j":"スパゲッティ","n":"","u":13,"s":1},
+{"e":"drink","p":"[driŋk]","j":"（を）飲む","n":"〔過〕drank ／ 〔名〕飲み物","u":13,"s":1},
+{"e":"dessert","p":"[dizə́ːrt]","j":"デザート","n":"","u":13,"s":1},
+{"e":"coffee","p":"[kɔ́(ː)fi]","j":"コーヒー","n":"","u":13,"s":2},
+{"e":"delicious","p":"[dilíʃəs]","j":"とてもおいしい","n":"","u":13,"s":2},
+{"e":"favorite","p":"[féiv(ə)rət]","j":"大好きな、お気に入りの","n":"","u":13,"s":2},
+{"e":"full","p":"[ful]","j":"満腹で；いっぱいの","n":"","u":13,"s":2},
+{"e":"menu","p":"[ménjuː]","j":"メニュー、献立表","n":"","u":13,"s":2},
+{"e":"restaurant","p":"[réstərənt]","j":"レストラン","n":"","u":13,"s":2},
+{"e":"rice","p":"[rais]","j":"ごはん；米","n":"★ curry and rice カレーライス","u":13,"s":2},
+{"e":"special","p":"[spéʃ(ə)l]","j":"特別な、特別の","n":"","u":13,"s":2},
+{"e":"hospital","p":"[há(ː)spitl]","j":"病院","n":"","u":14,"s":1},
+{"e":"sick","p":"[sik]","j":"病気の、病気で","n":"","u":14,"s":1},
+{"e":"wait","p":"[weit]","j":"待つ","n":"★ wait for ~ ～を待つ","u":14,"s":1},
+{"e":"lose","p":"[luːz]","j":"をなくす；に負ける","n":"〔過〕lost","u":14,"s":1},
+{"e":"worry","p":"[wə́ːri]","j":"心配する","n":"★ Don't worry. 心配しないで。","u":14,"s":1},
+{"e":"doctor","p":"[dá(ː)ktər]","j":"医者、医師","n":"","u":14,"s":1},
+{"e":"nurse","p":"[nəːrs]","j":"看護師","n":"","u":14,"s":1},
+{"e":"have a cold","p":"","j":"かぜをひいている","n":"≒ catch a cold かぜをひく","u":14,"s":1},
+{"e":"around","p":"[əráund]","j":"～のまわりを[に、で]","n":"〔副〕まわりを[に] ／ ★ look around あたりを見回す","u":14,"s":2},
+{"e":"bed","p":"[bed]","j":"ベッド","n":"","u":14,"s":2},
+{"e":"better","p":"[bétər]","j":"（good, well の比較級）よりよい","n":"〔副〕（well の比較級）よりよく ／ ⇔ worse より悪い、より悪く","u":14,"s":2},
+{"e":"careful","p":"[kéərfəl]","j":"気をつける、注意深い","n":"","u":14,"s":2},
+{"e":"find","p":"[faind]","j":"を見つける","n":"〔過〕found","u":14,"s":2},
+{"e":"forget","p":"[fərgét]","j":"（を）忘れる","n":"⇔ remember （を）思い出す ／ 〔過〕forgot","u":14,"s":2},
+{"e":"happen","p":"[hǽp(ə)n]","j":"（偶然）起こる","n":"★ happen to ~ ～に起こる","u":14,"s":2},
+{"e":"problem","p":"[prá(ː)bləm]","j":"問題","n":"★ No problem. 問題ありません[大丈夫です]。","u":14,"s":2},
+{"e":"play","p":"[plei]","j":"（楽器）を演奏する；遊ぶ；（スポーツなど）をする","n":"〔名〕劇","u":15,"s":1},
+{"e":"sound","p":"[saund]","j":"音、音色","n":"〔動〕（～のように）聞こえる","u":15,"s":1},
+{"e":"piano","p":"[piǽnou]","j":"ピアノ","n":"","u":15,"s":1},
+{"e":"singer","p":"[síŋər]","j":"歌手","n":"","u":15,"s":1},
+{"e":"band","p":"[bænd]","j":"（吹奏楽、軽音楽などの）バンド","n":"","u":15,"s":1},
+{"e":"guitar","p":"[gitáːr]","j":"ギター","n":"","u":15,"s":1},
+{"e":"love","p":"[lʌv]","j":"が大好きである、を愛する","n":"","u":15,"s":1},
+{"e":"ticket","p":"[tíkət]","j":"チケット、切符","n":"","u":15,"s":1},
+{"e":"concert","p":"[ká(ː)nsərt]","j":"コンサート、演奏会","n":"","u":15,"s":2},
+{"e":"famous","p":"[féiməs]","j":"有名な","n":"","u":15,"s":2},
+{"e":"interesting","p":"[ínt(ə)rəstiŋ]","j":"興味深い、おもしろい","n":"","u":15,"s":2},
+{"e":"music","p":"[mjúːzik]","j":"音楽","n":"","u":15,"s":2},
+{"e":"popular","p":"[pá(ː)pjulər]","j":"人気のある","n":"","u":15,"s":2},
+{"e":"tonight","p":"[tənáit]","j":"今夜（は）","n":"〔名〕今夜","u":15,"s":2},
+{"e":"both A and B","p":"","j":"AもBも","n":"","u":15,"s":2},
+{"e":"next to ~","p":"","j":"～のとなりに；～の次に","n":"","u":15,"s":2},
+{"e":"party","p":"[pɑ́ːrti]","j":"パーティー","n":"","u":16,"s":1},
+{"e":"visit","p":"[vízət]","j":"を訪れる、を訪問する","n":"〔名〕訪問、見学","u":16,"s":1},
+{"e":"give","p":"[giv]","j":"を与える、あげる","n":"〔過〕gave ／ ★ give up （を）あきらめる","u":16,"s":1},
+{"e":"present","p":"[prézənt]","j":"プレゼント","n":"≒ gift おくりもの、プレゼント","u":16,"s":1},
+{"e":"card","p":"[kɑːrd]","j":"カード；トランプの札","n":"★ birthday card 誕生日カード ／ ★ play cards トランプで遊ぶ","u":16,"s":1},
+{"e":"cake","p":"[keik]","j":"ケーキ","n":"","u":16,"s":1},
+{"e":"flower","p":"[fláuər]","j":"花","n":"","u":16,"s":1},
+{"e":"make friends with ~","p":"","j":"～と友だちになる","n":"","u":16,"s":1},
+{"e":"birthday","p":"[bə́ːrθdei]","j":"誕生日","n":"","u":16,"s":2},
+{"e":"enjoy","p":"[indʒɔ́i]","j":"を楽しむ","n":"★ enjoy doing ～するのを楽しむ","u":16,"s":2},
+{"e":"fun","p":"[fʌn]","j":"楽しみ、おもしろいこと","n":"","u":16,"s":2},
+{"e":"invite","p":"[inváit]","j":"を招待する；をさそう","n":"","u":16,"s":2},
+{"e":"start","p":"[stɑːrt]","j":"を始める；始まる","n":"＝ begin","u":16,"s":2},
+{"e":"wonderful","p":"[wʌ́ndərf(ə)l]","j":"すばらしい","n":"","u":16,"s":2},
+{"e":"a lot of ~","p":"","j":"たくさんの～","n":"","u":16,"s":2},
+{"e":"have a good time","p":"","j":"楽しい時を過ごす","n":"","u":16,"s":2},
+{"e":"weather","p":"[wéðər]","j":"天気、天候","n":"","u":17,"s":1},
+{"e":"cold","p":"[kould]","j":"寒い；冷たい","n":"⇔ hot 暑い；熱い","u":17,"s":1},
+{"e":"coat","p":"[kout]","j":"コート","n":"","u":17,"s":1},
+{"e":"sky","p":"[skai]","j":"空","n":"","u":17,"s":1},
+{"e":"sunny","p":"[sʌ́ni]","j":"天気のよい、晴天の","n":"⇔ rainy 雨の、雨降りの","u":17,"s":1},
+{"e":"rainy","p":"[réini]","j":"雨の、雨降りの","n":"⇔ sunny 天気のよい、晴天の ／ ★ rain〔名〕雨〔動〕雨が降る","u":17,"s":1},
+{"e":"umbrella","p":"[ʌmbrélə]","j":"かさ","n":"","u":17,"s":1},
+{"e":"hot","p":"[hɑ(ː)t]","j":"暑い；熱い","n":"⇔ cold 冷たい；寒い","u":17,"s":1},
+{"e":"beautiful","p":"[bjúːtəf(ə)l]","j":"すばらしい；美しい","n":"","u":17,"s":2},
+{"e":"outside","p":"[àutsáid]","j":"外、外側、屋外","n":"⇔ inside 内側 ／ 〔副〕外に[で]　〔前〕～の外で","u":17,"s":2},
+{"e":"rain","p":"[rein]","j":"雨が降る","n":"〔名〕雨 ／ ★ rainy〔形〕雨の、雨降りの","u":17,"s":2},
+{"e":"season","p":"[síːz(ə)n]","j":"季節","n":"","u":17,"s":2},
+{"e":"swimming","p":"[swímiŋ]","j":"水泳","n":"","u":17,"s":2},
+{"e":"warm","p":"[wɔːrm]","j":"暖かい","n":"⇔ cool 涼しい","u":17,"s":2},
+{"e":"yesterday","p":"[jéstərdei]","j":"きのう（は）","n":"〔名〕きのう","u":17,"s":2},
+{"e":"last week","p":"","j":"先週","n":"","u":17,"s":2},
+{"e":"mountain","p":"[máunt(ə)n]","j":"山","n":"","u":18,"s":1},
+{"e":"lake","p":"[leik]","j":"湖","n":"","u":18,"s":1},
+{"e":"tree","p":"[triː]","j":"木","n":"","u":18,"s":1},
+{"e":"climb","p":"[klaim]","j":"に登る","n":"","u":18,"s":1},
+{"e":"bridge","p":"[bridʒ]","j":"橋","n":"","u":18,"s":1},
+{"e":"camp","p":"[kæmp]","j":"キャンプ；キャンプ場","n":"〔動〕キャンプする ／ ★ go camping キャンプに行く","u":18,"s":1},
+{"e":"fishing","p":"[fíʃiŋ]","j":"魚つり","n":"","u":18,"s":1},
+{"e":"river","p":"[rívər]","j":"川","n":"","u":18,"s":1},
+{"e":"catch","p":"[kætʃ]","j":"をつかまえる","n":"〔過〕caught ／ 〔名〕キャッチボール","u":18,"s":2},
+{"e":"farm","p":"[fɑːrm]","j":"農場、農園","n":"★ farmer〔名〕農場主","u":18,"s":2},
+{"e":"into","p":"[íntuː]","j":"～の中に[へ]","n":"","u":18,"s":2},
+{"e":"park","p":"[pɑːrk]","j":"公園","n":"","u":18,"s":2},
+{"e":"picnic","p":"[píknik]","j":"ピクニック","n":"","u":18,"s":2},
+{"e":"rock","p":"[rɑ(ː)k]","j":"岩","n":"","u":18,"s":2},
+{"e":"top","p":"[tɑ(ː)p]","j":"頂上；最高位","n":"","u":18,"s":2},
+{"e":"be careful","p":"","j":"気をつける","n":"","u":18,"s":2},
+{"e":"office","p":"[á(ː)fəs]","j":"オフィス、事務所；役所","n":"","u":19,"s":1},
+{"e":"work","p":"[wəːrk]","j":"働く","n":"〔名〕仕事","u":19,"s":1},
+{"e":"computer","p":"[kəmpjúːtər]","j":"コンピューター","n":"","u":19,"s":1},
+{"e":"report","p":"[ripɔ́ːrt]","j":"レポート、報告書","n":"","u":19,"s":1},
+{"e":"magazine","p":"[mæ̀gəzíːn]","j":"雑誌","n":"","u":19,"s":1},
+{"e":"meeting","p":"[míːtiŋ]","j":"会議、ミーティング","n":"","u":19,"s":1},
+{"e":"information","p":"[ìnfərméiʃ(ə)n]","j":"情報","n":"","u":19,"s":1},
+{"e":"idea","p":"[aidí(ː)ə]","j":"考え、意見","n":"","u":19,"s":1},
+{"e":"busy","p":"[bízi]","j":"いそがしい","n":"⇔ free ひまな","u":19,"s":2},
+{"e":"by","p":"[bai]","j":"～までに（は）；～のそばに；～によって","n":"","u":19,"s":2},
+{"e":"company","p":"[kʌ́mp(ə)ni]","j":"会社","n":"","u":19,"s":2},
+{"e":"job","p":"[dʒɑ(ː)b]","j":"仕事","n":"","u":19,"s":2},
+{"e":"minute","p":"[mínit]","j":"（時間の）分","n":"","u":19,"s":2},
+{"e":"people","p":"[píːpl]","j":"人々","n":"","u":19,"s":2},
+{"e":"plan","p":"[plæn]","j":"計画、プラン","n":"〔動〕を計画する","u":19,"s":2},
+{"e":"put","p":"[put]","j":"を置く","n":"〔過〕put","u":19,"s":2},
+{"e":"sea","p":"[siː]","j":"（ふつう the をつけて）海","n":"","u":20,"s":1},
+{"e":"beach","p":"[biːtʃ]","j":"浜辺、ビーチ","n":"","u":20,"s":1},
+{"e":"plane","p":"[plein]","j":"飛行機","n":"＝ airplane","u":20,"s":1},
+{"e":"airport","p":"[éərpɔːrt]","j":"空港","n":"","u":20,"s":1},
+{"e":"leave","p":"[liːv]","j":"（を）出発する；（を）去る","n":"〔過〕left","u":20,"s":1},
+{"e":"tour","p":"[tuər]","j":"ツアー、（観光・視察などの）旅行；見学","n":"","u":20,"s":1},
+{"e":"write to ~","p":"","j":"～に手紙を書く","n":"","u":20,"s":1},
+{"e":"arrive at ~","p":"","j":"～に着く","n":"＝ get to ~","u":20,"s":1},
+{"e":"again","p":"[əgén]","j":"また、もう1度","n":"","u":20,"s":2},
+{"e":"ago","p":"[əgóu]","j":"（今から）～前に","n":"","u":20,"s":2},
+{"e":"holiday","p":"[há(ː)lədei]","j":"（米）祝日、祭日","n":"≒ vacation 休暇、休み","u":20,"s":2},
+{"e":"sightseeing","p":"[sáitsìːiŋ]","j":"観光","n":"","u":20,"s":2},
+{"e":"stay","p":"[stei]","j":"泊まる、滞在する；いる","n":"","u":20,"s":2},
+{"e":"vacation","p":"[veikéiʃ(ə)n]","j":"（米）休暇、休み","n":"≒ holiday 祝日、祭日 ／ ★ on vacation 休暇で","u":20,"s":2},
+{"e":"wear","p":"[weər]","j":"を着ている、を身につけている","n":"","u":20,"s":2},
+{"e":"go on a trip","p":"","j":"旅行に行く","n":"","u":20,"s":2}];
+let CU=1,CS=1;let W=ALL.filter(w=>w.u===1&&w.s===1);
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function speak(t){try{const u=new SpeechSynthesisUtterance(t.replace("~",""));u.lang="en-US";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+// tabs
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
+ document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===b.dataset.t));
+ if(b.dataset.t==="write")wStart(); if(b.dataset.t==="quiz")qStart();
+});
+
+// cards
+let cd=W.slice(),ci=0,cflip=false,cjp=false;
+function cRender(){
+ const w=cd[ci];$("#cc").textContent=(ci+1)+" / "+cd.length;
+ const front=cjp?`<div class="jp">${w.j}</div>${w.n?`<div class="note">${w.n}</div>`:""}`:`<div class="en">${w.e}</div><div class="ph">${w.p}</div>`;
+ const back=cjp?`<div class="en">${w.e}</div><div class="ph">${w.p}</div>`:`<div class="jp">${w.j}</div>${w.n?`<div class="note">${w.n}</div>`:""}`;
+ $("#face").innerHTML=(cflip?back:front)+`<div class="hint">タップでうらがえす</div>`;
+}
+$("#flip").onclick=()=>{cflip=!cflip;cRender();if(!cjp&&!cflip||cjp&&cflip)speak(cd[ci].e)};
+$("#cnext").onclick=()=>{ci=(ci+1)%cd.length;cflip=false;cRender()};
+$("#cprev").onclick=()=>{ci=(ci-1+cd.length)%cd.length;cflip=false;cRender()};
+$("#cspeak").onclick=()=>speak(cd[ci].e);
+$("#cshuf").onclick=()=>{cd=shuffle(W);ci=0;cflip=false;cRender()};
+$("#cmode").onclick=()=>{cjp=!cjp;cflip=false;$("#cmode").textContent=cjp?"表示：日本語 → 英語":"表示：英語 → 日本語";cRender()};
+cRender();
+
+// writing
+const wlet=(w,k)=>w.e.split("").map((c,i)=>c===" "?" ":c==="~"?"~":(i<k?c:"_")).join(" ");
+const norm=t=>t.toLowerCase().replace(/[~～〜]/g,"").replace(/\s+/g," ").trim();
+let wd=[],wi=0,wdone=false,wh=0,wscore=0;
+function wStart(){wd=shuffle(W);wi=0;wscore=0;wShow()}
+function wShow(){
+ if(wi>=wd.length){$("#wjp").textContent="おわり！";$("#wnote").textContent="";$("#wl").textContent="";$("#win").style.display="none";
+  $("#wmsg").className="msg ok";$("#wmsg").textContent=`${wd.length}問中 ${wscore}問 ヒントなしで正解`;$("#wc").textContent="";
+  $("#wcheck").disabled=$("#whint").disabled=true;$("#wnext").textContent="もういちど";return}
+ const w=wd[wi];wdone=false;wh=0;
+ $("#win").style.display="";$("#win").value="";$("#win").disabled=false;
+ $("#wcheck").disabled=$("#whint").disabled=false;$("#wnext").textContent="つぎ →";
+ $("#wc").textContent=(wi+1)+" / "+wd.length;$("#wjp").textContent=w.j;$("#wnote").textContent="";
+ $("#wl").textContent=wlet(w,0);
+ $("#wmsg").textContent="";$("#wmsg").className="msg";
+}
+$("#whint").onclick=()=>{const w=wd[wi];if(!w||wdone)return;wh=Math.min(wh+1,norm(w.e).length-1);
+ $("#wl").textContent=wlet(w,wh)};
+function wCheck(){const w=wd[wi];if(!w||wdone)return;const v=norm($("#win").value);
+ if(!v)return;
+ if(v===norm(w.e)){wdone=true;if(wh===0)wscore++;$("#wmsg").className="msg ok";$("#wmsg").textContent="⭕ せいかい！";$("#wl").textContent=w.e.split("").join(" ");speak(w.e.replace("~",""));$("#win").disabled=true}
+ else{$("#wmsg").className="msg ng";$("#wmsg").textContent="✖ もういちど（つづりを見なおそう）"}}
+$("#wcheck").onclick=wCheck;
+$("#win").addEventListener("keydown",e=>{if(e.key==="Enter"){wdone?$("#wnext").click():wCheck()}});
+$("#wnext").onclick=()=>{if(wi>=wd.length){wStart();return}
+ if(!wdone){const w=wd[wi];$("#wmsg").className="msg ng";$("#wmsg").textContent="答え："+w.e;$("#wl").textContent=w.e.split("").join(" ");wdone=true;$("#win").disabled=true;return}
+ wi++;wShow()};
+
+// quiz
+let qd=[],qi=0,qs=0,qans=false;
+function qStart(){qd=shuffle(W);qi=0;qs=0;qShow()}
+function qShow(){
+ qans=false;$("#qnext").disabled=true;
+ if(qi>=qd.length){$("#qc").textContent="";$("#qbox").innerHTML=`<div class="note" style="text-align:center">けっか</div><div class="big">${qs} / ${qd.length}</div><div class="row"><button class="btn" id="qre">もういちど</button></div>`;
+  $("#qre").onclick=qStart;$("#qnext").style.display="none";return}
+ $("#qnext").style.display="";$("#qc").textContent=(qi+1)+" / "+qd.length;
+ const w=qd[qi],toEn=qi%2===0;
+ const pool=shuffle(W.filter(x=>x!==w)).slice(0,3).concat(w);const opts=shuffle(pool);
+ $("#qbox").innerHTML=`<div class="prompt" style="text-align:center"><div class="note">${toEn?"この意味の英語は？":"この英語の意味は？"}</div><div class="${toEn?"jp":"en"}" style="font-size:32px;font-weight:800">${toEn?w.j:w.e}</div></div><div class="opts"></div>`;
+ const box=$(".opts");
+ opts.forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=toEn?o.e:o.j;
+  b.onclick=()=>{if(qans)return;qans=true;const ok=o===w;if(ok)qs++;b.classList.add(ok?"ok":"ng");
+   if(!ok)[...box.children].forEach(c=>{if(c.textContent===(toEn?w.e:w.j))c.classList.add("ok")});
+   speak(w.e);$("#qnext").disabled=false};box.appendChild(b)});
+}
+$("#qnext").onclick=()=>{qi++;qShow()};
+
+// list
+function lRender(){$("#tb").innerHTML=W.map(w=>`<tr><td><b>${w.e}</b><span class="ph">${w.p}</span></td><td>${w.j}${w.n?`<div class="ph">${w.n}</div>`:""}</td></tr>`).join("")}
+lRender();
+function apply(){
+ W=ALL.filter(w=>(!CU||w.u===CU)&&(!CS||w.s===CS));
+ cd=W.slice();ci=0;cflip=false;cRender();lRender();
+ const on=document.querySelector("section.on").id;
+ if(on==="write")wStart();if(on==="quiz")qStart();
+}
+document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));
+ CS=+b.dataset.s;apply();
+});
+$("#unit").onchange=e=>{CU=+e.target.value;apply()};
+</script>
+</body>
+</html>
