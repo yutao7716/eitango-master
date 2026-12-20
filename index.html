@@ -639,10 +639,99 @@
   .fb-row{margin-top:6px}
 }
 </style>
+
+<style>
+/* ===== v2: 帯の実測 + 画面に合わせた自動フィット (幅700px以上) ===== */
+@media (min-width:700px){
+  .screen.active{position:fixed;left:0;right:0;top:calc(var(--top,44px) + 4px);bottom:calc(var(--navh,64px) + 4px);height:auto;max-width:none;margin:0;
+    display:flex;flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;padding:6px 14px}
+  .fit{width:100%;max-width:640px;margin:auto 0;flex:0 0 auto}
+  #screen-home .fit,#screen-progress .fit,#screen-gacha .fit{max-width:1400px}
+  #screen-home .two-col,#screen-progress .three-col,#screen-gacha .two-col{align-items:center}
+  #screen-wordlist .fit{max-width:1000px;margin:0;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  #screen-wordlist .fit .wl-table{flex:1;min-height:0;overflow-y:auto}
+  /* タッチしやすい大きさ */
+  .btn,.fc-mode-btn,.mode-btn,.wl-filter-btn,.gacha-btn{min-height:42px}
+  .wl-filter-btn{padding:8px 16px;font-size:13px}
+  .home-sub button{padding:8px 18px!important;font-size:13px!important;min-height:44px}
+  .toggle-sw{min-width:44px}
+  /* 測定時: 後から出る部分も含めた最大の高さでスケールを決める（表示が跳ねない） */
+  .measure-all #q-fb.hidden,.measure-all #q-next-btn.hidden,.measure-all #t-fb.hidden,.measure-all #t-hint-box.hidden,.measure-all #h-srs-notice.hidden{display:block!important}
+  .measure-all #g-result,.measure-all #g-char-card{display:block!important}
+  .measure-all #home-char-widget{display:flex!important}
+}
+</style>
 <script>
-(function(){function f(){var n=document.querySelector('.nav-bar');if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px');
-var t=40;document.documentElement.style.setProperty('--top',t+'px')}
-addEventListener('resize',f);addEventListener('orientationchange',f);addEventListener('load',f);document.addEventListener('DOMContentLoaded',f);})();
+(function(){
+  var MIN=0.7, MAX=1.9, busy=false;
+  function bars(){
+    var bar=document.querySelector('.easy-bar'), nav=document.querySelector('.nav-bar');
+    var top=bar?Math.ceil(bar.getBoundingClientRect().bottom):40;
+    var bot=nav?Math.ceil(innerHeight-nav.getBoundingClientRect().top):64;
+    var r=document.documentElement.style;
+    r.setProperty('--top',top+'px'); r.setProperty('--navh',bot+'px');
+  }
+  function wrap(){
+    document.querySelectorAll('.screen').forEach(function(sc){
+      if(sc.querySelector(':scope > .fit'))return;
+      var d=document.createElement('div'); d.className='fit';
+      while(sc.firstChild) d.appendChild(sc.firstChild);
+      sc.appendChild(d);
+    });
+  }
+  function fitScreen(){
+    busy=true;
+    try{
+      bars();
+      var sc=document.querySelector('.screen.active'); if(!sc)return;
+      var fit=sc.querySelector(':scope > .fit'); if(!fit)return;
+      if(innerWidth<700){fit.style.zoom='';return}
+      if(sc.id==='screen-wordlist'){fit.style.zoom='';return}
+      var cs=getComputedStyle(sc);
+      var H=sc.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+      var listy=(sc.id==='screen-weakwords');
+      var min=listy?1:MIN, s=1;
+      sc.classList.add('measure-all');
+      for(var i=0;i<6;i++){
+        fit.style.zoom=s;
+        var h=fit.getBoundingClientRect().height;
+        var target=H*0.97, ratio=target/h;
+        if(Math.abs(ratio-1)<0.015)break;
+        var ns=Math.max(min,Math.min(MAX,s*ratio));
+        if(Math.abs(ns-s)<0.005)break;
+        s=ns;
+      }
+      // 最後に必ず収まることを確認
+      for(var j=0;j<4&&fit.getBoundingClientRect().height>H&&s>min;j++){s=Math.max(min,s*0.97);fit.style.zoom=s}
+      sc.classList.remove('measure-all');
+      fit.style.zoom=s;
+    }finally{
+      if(window.__mo)window.__mo.takeRecords();
+      busy=false;
+    }
+  }
+  var raf=0;
+  function schedule(){ if(busy)return; cancelAnimationFrame(raf); raf=requestAnimationFrame(fitScreen); }
+  window.fitScreen=fitScreen;
+  function init(){
+    wrap(); bars();
+    window.__mo=new MutationObserver(function(){schedule()});
+    document.querySelectorAll('.screen').forEach(function(sc){
+      window.__mo.observe(sc,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style']});
+    });
+    if(window.ResizeObserver){
+      var ro=new ResizeObserver(schedule);
+      var b=document.querySelector('.easy-bar'),n=document.querySelector('.nav-bar');
+      if(b)ro.observe(b); if(n)ro.observe(n);
+    }
+    var _go=window.go; if(typeof _go==='function'){window.go=function(){var r=_go.apply(this,arguments);schedule();return r}}
+    addEventListener('resize',schedule); addEventListener('orientationchange',function(){setTimeout(schedule,200)});
+    if(window.visualViewport)visualViewport.addEventListener('resize',schedule);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule);
+    schedule(); setTimeout(schedule,400);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
 </script>
 </head>
 <body>
