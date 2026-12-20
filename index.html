@@ -502,6 +502,26 @@
     .cb-pts   { font-size: 11px; font-weight: bold; color: #fff; display: block; }
     .cb-combo { font-size: 10px; color: #ffeaa7; display: block; min-height: 12px; }
   </style>
+<style>
+/* ── 級えらび画面: スクロールなしで1画面に収める ── */
+.grade-select-overlay{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(10px,env(safe-area-inset-top)) 14px max(10px,env(safe-area-inset-bottom))}
+.grade-select-title{margin-top:auto;font-size:clamp(20px,4vh,28px);margin-bottom:2px}
+.grade-select-sub{margin-bottom:clamp(6px,1.8vh,16px);font-size:clamp(12px,2vh,14px)}
+.grade-cards{margin-bottom:auto}
+.grade-loading{margin-top:8px}
+.grade-cards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1.4vh,12px);max-width:860px}
+.grade-cards .grade-card:first-child{grid-column:1/-1}
+.grade-card{padding:clamp(8px,1.8vh,18px) 14px;border-radius:16px;gap:12px;min-width:0}
+.grade-card-em{font-size:clamp(30px,5.5vh,44px)}
+.grade-card-name{font-size:clamp(16px,2.8vh,20px)}
+.grade-card-desc{font-size:clamp(11px,1.7vh,12px);margin-top:2px;line-height:1.35}
+@media (max-width:560px){
+  .grade-cards{grid-template-columns:1fr;max-width:420px}
+  .grade-card{padding:clamp(5px,1.1vh,14px) 12px}
+  .grade-card-em{font-size:clamp(26px,4.6vh,40px)}
+  .grade-card-desc{font-size:11px}
+}
+</style>
 </head>
 <body>
 
