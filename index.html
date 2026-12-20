@@ -1636,7 +1636,7 @@ function homeUpdate() {
     $('h-goal').textContent = '全部おぼえた！🎉';
     $('h-goal-sub').textContent = '';
   } else if (gi) {
-    $('h-goal').textContent = gi.done>=gi.target ? `きょうの目標 ${gi.target}語 たっせい！🎉` : `あと ${gi.target-gi.done} 語おぼえよう！（目標 ${gi.target}語）`;
+    $('h-goal').textContent = gi.done>=gi.target ? `きょうの目標 ${gi.target}語 たっせい！🎉` : `あと ${gi.target-gi.done} 語おぼえよう！`;
     $('h-goal-sub').textContent = gi.overdue ? '⚠️ 目標日をすぎています（「きろく」で目標日を設定しなおせます）'
       : `${gi.m}月${gi.d}日までに全部おぼえる ／ のこり ${gi.remaining}語・${gi.dl}日`;
   } else {
