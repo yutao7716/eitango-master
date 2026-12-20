@@ -5,30 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>🌟 英単語マスター</title>
   <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#6c5ce7">
+  <meta name="theme-color" content="#6470c4">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="英単語">
   <style>
     :root {
-      --primary: #6c5ce7;
-      --primary-light: #a29bfe;
-      --secondary: #fd79a8;
-      --accent1: #fdcb6e;
-      --accent2: #00b894;
-      --accent3: #74b9ff;
-      --bg: #f0f4ff;
+      --primary: #6470c4;
+      --primary-light: #9aa2dc;
+      --secondary: #df9bb3;
+      --accent1: #ecc48a;
+      --accent2: #3f9a86;
+      --accent3: #8fbce3;
+      --bg: #f1f4f7;
       --card: #ffffff;
       --text: #2d3436;
       --text-sub: #636e72;
       --radius: 20px;
-      --shadow: 0 8px 24px rgba(108,92,231,0.13);
+      --shadow: 0 8px 24px rgba(100,112,196,0.13);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Hiragino Kaku Gothic ProN','BIZ UDPGothic','Meiryo',sans-serif;
-      background: linear-gradient(135deg, #f0f4ff 0%, #fce4f0 100%);
+      background: linear-gradient(135deg, #f3f4f2 0%, #eef0f4 100%);
       min-height: 100vh;
       color: var(--text);
       padding-top: 40px;
@@ -40,7 +40,7 @@
       background: #fff;
       display: flex; justify-content: space-around;
       padding: 8px 0 env(safe-area-inset-bottom, 12px);
-      box-shadow: 0 -4px 20px rgba(108,92,231,0.13);
+      box-shadow: 0 -4px 20px rgba(100,112,196,0.13);
       z-index: 100;
     }
     .nav-item {
@@ -48,7 +48,7 @@
       cursor: pointer; padding: 4px 12px; border-radius: 12px;
       background: none; border: none; color: #b2bec3; transition: all .2s;
     }
-    .nav-item.active { color: var(--primary); background: #f0edff; }
+    .nav-item.active { color: var(--primary); background: #eef0fa; }
     .nav-item .ni { font-size: 22px; }
     .nav-item .nl { font-size: 10px; font-weight: bold; }
 
@@ -75,7 +75,7 @@
     .btn:active { transform: scale(.95); }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-success { background: var(--accent2); color: #fff; }
-    .btn-danger  { background: #ff7675; color: #fff; }
+    .btn-danger  { background: #e08583; color: #fff; }
     .btn-warning { background: var(--accent1); color: var(--text); }
     .btn-info    { background: var(--accent3); color: var(--text); }
     .btn-block   { width: 100%; margin-bottom: 10px; }
@@ -87,7 +87,7 @@
     /* ── STAR BADGE ── */
     .star-badge {
       display: inline-flex; align-items: center; gap: 4px;
-      background: linear-gradient(135deg, var(--accent1), #e17055);
+      background: linear-gradient(135deg, var(--accent1), #d68a6b);
       color: #fff; padding: 5px 14px; border-radius: 50px; font-weight: bold; font-size: 15px;
     }
 
@@ -109,8 +109,8 @@
       display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
       padding: 16px 14px; box-shadow: var(--shadow);
     }
-    .fc-front { background: linear-gradient(135deg, #6c5ce7, #a29bfe); color: #fff; }
-    .fc-back  { background: linear-gradient(135deg, #00b894, #55efc4); color: #fff; transform: rotateY(180deg); }
+    .fc-front { background: linear-gradient(135deg, #5a66b8, #7580cc); color: #fff; }
+    .fc-back  { background: linear-gradient(135deg, #3b8576, #4c9788); color: #fff; transform: rotateY(180deg); }
     /* 表面・裏面 共通：左コンテンツ＋右アクションの横並び */
     .fc-front-inner,
     .fc-back-inner  { display: flex; align-items: center; width: 100%; gap: 10px; }
@@ -130,9 +130,9 @@
     .fc-back-col-en { min-width: 0; }
     .fc-back-col-ja { min-width: 0; }
     .fc-back-en-word { font-size: 20px; font-weight: bold; }
-    .fc-meaning { font-size: 18px; font-weight: bold; color: var(--primary); }
+    .fc-meaning { font-size: 20px; font-weight: bold; color: #fff; }
     .fc-back-en-ex { font-size: 16px; opacity: .88; font-style: italic; line-height: 1.6; }
-    .fc-ex    { font-size: 16px; color: var(--primary); opacity: .9; line-height: 1.6; }
+    .fc-ex    { font-size: 16px; color: #fff; opacity: .95; line-height: 1.6; }
     ruby { ruby-position: over; }
     rt   { font-size: 0.6em; opacity: .75; }
     .tap-hint { font-size: 11px; opacity: .65; margin-top: 10px; }
@@ -151,10 +151,10 @@
       cursor: pointer; border: 3px solid #e8eaed; background: #fff;
       text-align: center; transition: background .2s, color .2s; line-height: 1.5; font-family: inherit;
     }
-    .qc:hover { border-color: var(--primary-light); background: #f0edff; }
-    .qc.correct { border-color: var(--accent2)!important; background: #e8fff5!important; color: #00b894!important; }
-    .qc.wrong   { border-color: #ff7675!important; background: #fff0f0!important; color: #ff7675!important; }
-    .qc.reveal  { border-color: var(--accent2)!important; background: #e8fff5!important; color: #00b894!important; }
+    .qc:hover { border-color: var(--primary-light); background: #eef0fa; }
+    .qc.correct { border-color: var(--accent2)!important; background: #e9f5f0!important; color: #3f9a86!important; }
+    .qc.wrong   { border-color: #e08583!important; background: #fbefee!important; color: #e08583!important; }
+    .qc.reveal  { border-color: var(--accent2)!important; background: #e9f5f0!important; color: #3f9a86!important; }
     .qc:disabled { cursor: default; }
     .mode-row { display: flex; gap: 8px; margin-bottom: 16px; }
     .mode-btn { flex: 1; padding: 10px 8px; border-radius: 14px; border: 2px solid #e8eaed; background: #fff; font-size: 12px; font-weight: bold; cursor: pointer; text-align: center; transition: all .2s; font-family: inherit; line-height: 1.5; }
@@ -170,8 +170,8 @@
       font-family: 'Courier New', monospace; transition: border-color .2s;
     }
     .t-input:focus { border-color: var(--primary); }
-    .t-input.correct { border-color: var(--accent2); background: #e8fff5; }
-    .t-input.wrong   { border-color: #ff7675; background: #fff0f0; }
+    .t-input.correct { border-color: var(--accent2); background: #e9f5f0; }
+    .t-input.wrong   { border-color: #e08583; background: #fbefee; }
     .hint-btn {
       background: none; border: 2px dashed var(--primary-light);
       color: var(--primary); font-size: 13px; padding: 6px 16px;
@@ -218,7 +218,7 @@
     .wl-item {
       display: flex; align-items: center; gap: 10px;
       padding: 10px 14px; background: #fff; border-radius: 14px;
-      margin-bottom: 7px; box-shadow: 0 2px 8px rgba(108,92,231,.07);
+      margin-bottom: 7px; box-shadow: 0 2px 8px rgba(100,112,196,.07);
     }
     .wl-word { font-size: 16px; font-weight: bold; color: var(--primary); flex: 0 0 120px; }
     .wl-mean { font-size: 12px; color: var(--text-sub); flex: 1; }
@@ -250,7 +250,7 @@
     /* ── CHARACTER SELECT OVERLAY ── */
     .charselect-overlay {
       position: fixed; inset: 0;
-      background: linear-gradient(135deg,#fce4f0 0%,#e8f0ff 100%);
+      background: linear-gradient(135deg,#f1ebf0 0%,#e9eff8 100%);
       z-index: 200; display: flex; flex-direction: column;
       align-items: center; justify-content: center; padding: 20px;
     }
@@ -262,7 +262,7 @@
       cursor: pointer; border: 3px solid transparent; box-shadow: var(--shadow); transition: all .2s;
     }
     .char-card:hover  { transform: translateY(-4px); border-color: var(--primary-light); }
-    .char-card.picked { border-color: var(--primary); background: #f0edff; }
+    .char-card.picked { border-color: var(--primary); background: #eef0fa; }
     .char-card:active { transform: scale(.92); }
     .char-card-em   { font-size: 46px; margin-bottom: 6px; display: block; }
     .char-card-name { font-size: 14px; font-weight: bold; }
@@ -270,7 +270,7 @@
     /* ── LEVEL UP OVERLAY ── */
     .lvup-overlay {
       position: fixed; inset: 0;
-      background: rgba(108,92,231,.88);
+      background: rgba(100,112,196,.88);
       z-index: 400; display: flex; flex-direction: column;
       align-items: center; justify-content: center;
       opacity: 0; pointer-events: none; transition: opacity .3s;
@@ -287,7 +287,7 @@
     /* ── POINT TOAST ── */
     .pt-toast {
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
-      background: linear-gradient(135deg,var(--accent1),#e17055);
+      background: linear-gradient(135deg,var(--accent1),#d68a6b);
       color: #fff; padding: 8px 22px; border-radius: 50px;
       font-size: 20px; font-weight: bold; z-index: 350;
       pointer-events: none; opacity: 0; transition: opacity .25s, transform .25s;
@@ -296,7 +296,7 @@
 
     /* ── CHARACTER WIDGET (home) ── */
     .char-widget {
-      background: linear-gradient(135deg,#a29bfe,#6c5ce7);
+      background: linear-gradient(135deg,#9aa2dc,#6470c4);
       border-radius: var(--radius); padding: 16px 20px; margin-bottom: 14px;
       color: #fff; display: flex; align-items: center; gap: 16px;
       cursor: pointer; transition: transform .2s;
@@ -317,7 +317,7 @@
 
     /* ── GACHA SCREEN ── */
     .gacha-ticket-box {
-      background: linear-gradient(135deg,#fdcb6e,#e17055);
+      background: linear-gradient(135deg,#ecc48a,#d68a6b);
       border-radius: var(--radius); padding: 18px; text-align: center;
       color: #fff; margin-bottom: 14px;
     }
@@ -326,7 +326,7 @@
     .gt-hint { font-size: 11px; opacity: .75; margin-top: 4px; }
     .gacha-btn {
       width: 100%; padding: 18px; font-size: 22px; font-weight: bold;
-      background: linear-gradient(135deg,#fd79a8,#e17055);
+      background: linear-gradient(135deg,#df9bb3,#d68a6b);
       color: #fff; border: none; border-radius: var(--radius);
       cursor: pointer; box-shadow: var(--shadow); margin-bottom: 14px;
       transition: all .2s; font-family: inherit;
@@ -350,10 +350,10 @@
     .collection-grid  { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
     .coll-item {
       background: #fff; border-radius: 14px; padding: 12px 6px;
-      text-align: center; box-shadow: 0 2px 8px rgba(108,92,231,.08);
+      text-align: center; box-shadow: 0 2px 8px rgba(100,112,196,.08);
       border: 2px solid #e8eaed; transition: border-color .2s;
     }
-    .coll-item.owned  { border-color: var(--primary-light); background: #f8f6ff; }
+    .coll-item.owned  { border-color: var(--primary-light); background: #f5f6fb; }
     .ci-em   { font-size: 30px; margin-bottom: 4px; display: block; }
     .ci-name { font-size: 10px; color: var(--text-sub); display: block; }
     .ci-cnt  { font-size: 11px; font-weight: bold; color: var(--primary); display: block; }
@@ -373,14 +373,14 @@
     .milestone.done { background:var(--accent1); color:#fff; }
 
     /* ── WEAK WORDS ── */
-    .ww-item { display:flex; align-items:center; gap:10px; padding:10px 14px; background:#fff; border-radius:14px; margin-bottom:7px; box-shadow:0 2px 8px rgba(108,92,231,.07); }
-    .ww-word { font-size:15px; font-weight:bold; color:#ff7675; flex:0 0 100px; }
+    .ww-item { display:flex; align-items:center; gap:10px; padding:10px 14px; background:#fff; border-radius:14px; margin-bottom:7px; box-shadow:0 2px 8px rgba(100,112,196,.07); }
+    .ww-word { font-size:15px; font-weight:bold; color:#e08583; flex:0 0 100px; }
     .ww-mean { font-size:12px; color:var(--text-sub); flex:1; }
-    .ww-cnt  { font-size:13px; font-weight:bold; color:#ff7675; white-space:nowrap; }
+    .ww-cnt  { font-size:13px; font-weight:bold; color:#e08583; white-space:nowrap; }
 
     /* ── TIME ATTACK ── */
     .ta-timer { font-size:72px; font-weight:bold; color:var(--primary); text-align:center; line-height:1; margin:8px 0; }
-    .ta-timer.warn { color:#ff7675; animation:tapulse .5s ease infinite; }
+    .ta-timer.warn { color:#e08583; animation:tapulse .5s ease infinite; }
     @keyframes tapulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
     .ta-score-big { font-size:52px; font-weight:bold; color:var(--primary); text-align:center; }
     .ta-best { text-align:center; font-size:13px; color:var(--text-sub); margin-bottom:4px; }
@@ -405,7 +405,7 @@
     .pos-lbl { font-size:9px; color:var(--text-sub); text-align:center; }
 
     /* ── SRS ── */
-    .srs-due-badge { display:inline-flex; align-items:center; gap:4px; background:#e8f0ff; color:var(--primary); padding:3px 10px; border-radius:50px; font-size:12px; font-weight:bold; }
+    .srs-due-badge { display:inline-flex; align-items:center; gap:4px; background:#e9eff8; color:var(--primary); padding:3px 10px; border-radius:50px; font-size:12px; font-weight:bold; }
 
     /* ── WORD LIST SCREEN ── */
     .wl-search { width:100%; box-sizing:border-box; padding:10px 14px; border:2px solid #e8eaed; border-radius:14px; font-size:14px; font-family:inherit; outline:none; margin-bottom:10px; }
@@ -414,7 +414,7 @@
     .wl-filter-btn { padding:5px 12px; border-radius:50px; border:2px solid #e8eaed; background:#fff; font-size:12px; font-weight:bold; cursor:pointer; font-family:inherit; color:var(--text-sub); transition:all .15s; }
     .wl-filter-btn.active { border-color:var(--primary); background:var(--primary); color:#fff; }
     .wl-table { display:flex; flex-direction:column; gap:4px; }
-    .wl-row { display:flex; align-items:center; gap:8px; padding:9px 12px; background:#fff; border-radius:12px; box-shadow:0 1px 4px rgba(108,92,231,.07); }
+    .wl-row { display:flex; align-items:center; gap:8px; padding:9px 12px; background:#fff; border-radius:12px; box-shadow:0 1px 4px rgba(100,112,196,.07); }
     .wl-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
     .wl-dot.learned { background:var(--accent2); }
     .wl-dot.unseen  { background:#dfe6e9; }
@@ -438,7 +438,7 @@
     /* ── GRADE SELECT ── */
     .grade-select-overlay {
       position: fixed; inset: 0; z-index: 500;
-      background: linear-gradient(135deg, #f0f4ff 0%, #fce4f0 100%);
+      background: linear-gradient(135deg, #f1f4f7 0%, #f1ebf0 100%);
       display: flex; flex-direction: column; align-items: center;
       justify-content: center; padding: 24px;
     }
@@ -455,19 +455,19 @@
     }
     .grade-card {
       background: #fff; border-radius: 20px; padding: 24px 20px;
-      box-shadow: 0 8px 24px rgba(108,92,231,0.13);
+      box-shadow: 0 8px 24px rgba(100,112,196,0.13);
       cursor: pointer; border: 3px solid transparent;
       display: flex; align-items: center; gap: 16px;
       transition: all .2s;
     }
     .grade-card:active { transform: scale(.97); }
-    .grade-card.g1   { border-color: #6c5ce7; }
-    .grade-card.g2   { border-color: #0984e3; }
+    .grade-card.g1   { border-color: #6470c4; }
+    .grade-card.g2   { border-color: #4a86c8; }
     .grade-card.pre2 { border-color: var(--primary); }
-    .grade-card.pre2plus { border-color: #e84393; }
-    .grade-card.g3   { border-color: #e17055; }
+    .grade-card.pre2plus { border-color: #cf6f9d; }
+    .grade-card.g3   { border-color: #d68a6b; }
     .grade-card.g4   { border-color: var(--accent2); }
-    .grade-card.g5   { border-color: #00b894; }
+    .grade-card.g5   { border-color: #3f9a86; }
     .grade-card-em  { font-size: 44px; }
     .grade-card-info { flex: 1; }
     .grade-card-name { font-size: 20px; font-weight: bold; color: var(--text); }
@@ -477,9 +477,9 @@
     /* ── EASY BAR ── */
     .easy-bar {
       position: fixed; top: 0; left: 0; right: 0; z-index: 150;
-      background: linear-gradient(90deg, #a29bfe, #6c5ce7);
+      background: linear-gradient(90deg, #9aa2dc, #6470c4);
       display: flex; align-items: center; justify-content: flex-start; gap: 10px;
-      padding: 7px 16px; box-shadow: 0 2px 8px rgba(108,92,231,.2);
+      padding: 7px 16px; box-shadow: 0 2px 8px rgba(100,112,196,.2);
     }
     .easy-bar-lbl { font-size: 12px; color: rgba(255,255,255,.9); font-weight: bold; }
     .easy-bar-btn {
@@ -501,17 +501,16 @@
     .char-badge:active { background: rgba(255,255,255,.38); }
     .cb-em    { font-size: 20px; line-height: 1; }
     .cb-pts   { font-size: 11px; font-weight: bold; color: #fff; display: block; }
-    .cb-combo { font-size: 10px; color: #ffeaa7; display: block; min-height: 12px; }
+    .cb-combo { font-size: 10px; color: #f3e4b8; display: block; min-height: 12px; }
   </style>
 <style>
 /* ── 級えらび画面: スクロールなしで1画面に収める ── */
 .grade-select-overlay{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(10px,env(safe-area-inset-top)) 14px max(10px,env(safe-area-inset-bottom))}
 .grade-select-title{margin-top:auto;font-size:clamp(20px,4vh,28px);margin-bottom:2px}
 .grade-select-sub{margin-bottom:clamp(6px,1.8vh,16px);font-size:clamp(12px,2vh,14px)}
-.grade-cards{margin-bottom:auto}
+.grade-cards{margin-bottom:0}
 .grade-loading{margin-top:8px}
 .grade-cards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1.4vh,12px);max-width:860px}
-.grade-cards .grade-card:first-child{grid-column:1/-1}
 .grade-card{padding:clamp(8px,1.8vh,18px) 14px;border-radius:16px;gap:12px;min-width:0}
 .grade-card-em{font-size:clamp(30px,5.5vh,44px)}
 .grade-card-name{font-size:clamp(16px,2.8vh,20px)}
@@ -759,7 +758,7 @@
 .gcal{margin-top:8px}
 .gcal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
 .gcal-head b{font-size:14px}
-.gcal-head button{border:0;background:#f0edff;color:var(--primary);border-radius:10px;width:40px;height:34px;font-size:16px;cursor:pointer}
+.gcal-head button{border:0;background:#eef0fa;color:var(--primary);border-radius:10px;width:40px;height:34px;font-size:16px;cursor:pointer}
 .gcal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
 .gcal-dow{font-size:10px;color:var(--text-sub);padding:2px 0}
 .gcal-day{border:0;background:#fff;border-radius:8px;min-height:34px;font-size:13px;position:relative;cursor:pointer;color:var(--text);font-family:inherit}
@@ -769,6 +768,18 @@
 .gcal-day.saved:not(.sel){box-shadow:inset 0 0 0 2px var(--accent2)}
 .gcal-day.empty{visibility:hidden}
 </style>
+<style>
+.gbook{width:clamp(30px,5.2vh,44px);height:clamp(34px,6vh,50px);flex-shrink:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+.grade-card.pre1{opacity:.75}
+.grade-extra{display:block;text-align:center;margin:clamp(8px,1.6vh,14px) auto auto;font-size:13px;color:var(--text-sub);text-decoration:underline}
+.grade-card{background:#fff}
+</style>
+<style>
+@media (min-width:700px){
+  #screen-progress .btn,#screen-home .btn-block{min-height:56px}
+  #screen-progress .toggle-sw{min-width:52px}
+}
+</style>
 </head>
 <body>
 
@@ -776,66 +787,75 @@
   GRADE SELECT OVERLAY (shown at startup)
   ============================================================ -->
 <div id="grade-select-overlay" class="grade-select-overlay">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="bk" viewBox="0 0 48 56">
+    <rect x="5" y="2" width="39" height="52" rx="4" fill="var(--c)"/>
+    <rect x="5" y="2" width="10" height="52" rx="4" fill="#000" opacity=".16"/>
+    <rect x="21" y="12" width="17" height="7" rx="2" fill="#fff" opacity=".8"/>
+    <rect x="21" y="23" width="12" height="3" rx="1.5" fill="#fff" opacity=".55"/>
+    <rect x="9" y="50" width="33" height="4" rx="1.5" fill="#fff" opacity=".85"/>
+  </symbol></defs></svg>
+
   <div class="grade-select-title">🌟 英単語マスター</div>
   <div class="grade-select-sub">べんきょうする<ruby>級<rt>きゅう</rt></ruby>をえらんでね！</div>
   <div class="grade-cards">
-    <div class="grade-card g5" onclick="location.href='./tantanjukugo/'" style="border-color:#e8820c">
-      <span class="grade-card-em">📖</span>
-      <div class="grade-card-info">
-        <div class="grade-card-name">教科書 単熟語1〜20</div>
-        <div class="grade-card-desc">中学の教科書の単熟語・320語（カード・書き取り・クイズ）</div>
-      </div>
-    </div>
-    <div class="grade-card g1" onclick="selectGrade('1')">
-      <span class="grade-card-em">🏆</span>
+    <div class="grade-card g1" onclick="selectGrade('1')" style="border-color:#d4a62a">
+      <svg class="gbook" viewBox="0 0 48 56" aria-hidden="true" style="--c:#d4a62a"><use href="#bk"/></svg>
       <div class="grade-card-info">
         <div class="grade-card-name"><ruby>英検<rt>えいけん</rt></ruby>１<ruby>級<rt>きゅう</rt></ruby></div>
-        <div class="grade-card-desc"><ruby>大学生<rt>だいがくせい</rt></ruby>〜<ruby>社会人<rt>しゃかいじん</rt></ruby>レベル・505語＋<ruby>熟語<rt>じゅくご</rt></ruby>30</div>
+        <div class="grade-card-desc">大学生〜社会人レベル・505語＋熟語30</div>
       </div>
     </div>
-    <div class="grade-card g2" onclick="selectGrade('2')">
-      <span class="grade-card-em">📕</span>
+    <div class="grade-card pre1" onclick="alert('英検準1級は準備中です。もうすぐ追加されます！')" style="border-color:#a3acb8">
+      <svg class="gbook" viewBox="0 0 48 56" aria-hidden="true" style="--c:#a3acb8"><use href="#bk"/></svg>
+      <div class="grade-card-info">
+        <div class="grade-card-name"><ruby>英検<rt>えいけん</rt></ruby><ruby>準<rt>じゅん</rt></ruby>１<ruby>級<rt>きゅう</rt></ruby></div>
+        <div class="grade-card-desc">じゅんびちゅう（もうすぐ追加）</div>
+      </div>
+    </div>
+    <div class="grade-card g2" onclick="selectGrade('2')" style="border-color:#c9605c">
+      <svg class="gbook" viewBox="0 0 48 56" aria-hidden="true" style="--c:#c9605c"><use href="#bk"/></svg>
       <div class="grade-card-info">
         <div class="grade-card-name"><ruby>英検<rt>えいけん</rt></ruby>２<ruby>級<rt>きゅう</rt></ruby></div>
-        <div class="grade-card-desc"><ruby>高校生<rt>こうこうせい</rt></ruby>〜<ruby>大学生<rt>だいがくせい</rt></ruby>レベル・320語＋熟語100</div>
+        <div class="grade-card-desc">高校生〜大学生レベル・320語＋熟語100</div>
       </div>
     </div>
-    <div class="grade-card pre2" onclick="selectGrade('pre2')">
-      <span class="grade-card-em">📘</span>
+    <div class="grade-card pre2" onclick="selectGrade('pre2')" style="border-color:#5b8fd1">
+      <svg class="gbook" viewBox="0 0 48 56" aria-hidden="true" style="--c:#5b8fd1"><use href="#bk"/></svg>
       <div class="grade-card-info">
         <div class="grade-card-name"><ruby>英検<rt>えいけん</rt></ruby><ruby>準<rt>じゅん</rt></ruby>２<ruby>級<rt>きゅう</rt></ruby></div>
-        <div class="grade-card-desc"><ruby>中学生<rt>ちゅうがくせい</rt></ruby>〜<ruby>高校生<rt>こうこうせい</rt></ruby>レベル・400語</div>
+        <div class="grade-card-desc">中学生〜高校生レベル・400語＋熟語</div>
       </div>
     </div>
-    <div class="grade-card pre2plus" onclick="selectGrade('pre2plus')">
-      <span class="grade-card-em">🚀</span>
+    <div class="grade-card pre2plus" onclick="selectGrade('pre2plus')" style="border-color:#4aa3a8">
+      <svg class="gbook" viewBox="0 0 48 56" aria-hidden="true" style="--c:#4aa3a8"><use href="#bk"/></svg>
       <div class="grade-card-info">
         <div class="grade-card-name"><ruby>英検<rt>えいけん</rt></ruby><ruby>準<rt>じゅん</rt></ruby>２<ruby>級<rt>きゅう</rt></ruby>プラス</div>
-        <div class="grade-card-desc"><ruby>書<rt>か</rt></ruby>き<ruby>取<rt>と</rt></ruby>りプリント・1000語＋<ruby>熟語<rt>じゅくご</rt></ruby>285</div>
+        <div class="grade-card-desc">書き取りプリント・1000語＋熟語285</div>
       </div>
     </div>
-    <div class="grade-card g3" onclick="selectGrade('3')">
-      <span class="grade-card-em">📙</span>
+    <div class="grade-card g3" onclick="selectGrade('3')" style="border-color:#e09a55">
+      <svg class="gbook" viewBox="0 0 48 56" aria-hidden="true" style="--c:#e09a55"><use href="#bk"/></svg>
       <div class="grade-card-info">
         <div class="grade-card-name"><ruby>英検<rt>えいけん</rt></ruby>３<ruby>級<rt>きゅう</rt></ruby></div>
-        <div class="grade-card-desc"><ruby>中学<rt>ちゅうがく</rt></ruby>1〜3<ruby>年生<rt>ねんせい</rt></ruby>レベル・350語＋熟語50</div>
+        <div class="grade-card-desc">中学1〜3年生レベル・350語＋熟語50</div>
       </div>
     </div>
-    <div class="grade-card g4" onclick="selectGrade('4')">
-      <span class="grade-card-em">📗</span>
+    <div class="grade-card g4" onclick="selectGrade('4')" style="border-color:#6aae7a">
+      <svg class="gbook" viewBox="0 0 48 56" aria-hidden="true" style="--c:#6aae7a"><use href="#bk"/></svg>
       <div class="grade-card-info">
         <div class="grade-card-name"><ruby>英検<rt>えいけん</rt></ruby>４<ruby>級<rt>きゅう</rt></ruby></div>
-        <div class="grade-card-desc"><ruby>小学生<rt>しょうがくせい</rt></ruby>〜<ruby>中学<rt>ちゅうがく</rt></ruby>1<ruby>年生<rt>ねんせい</rt></ruby>レベル・300語＋<ruby>熟語<rt>じゅくご</rt></ruby>30</div>
+        <div class="grade-card-desc">小学生〜中学1年生レベル・472語＋熟語54</div>
       </div>
     </div>
-    <div class="grade-card g5" onclick="selectGrade('5')">
-      <span class="grade-card-em">📚</span>
+    <div class="grade-card g5" onclick="selectGrade('5')" style="border-color:#9a86c9">
+      <svg class="gbook" viewBox="0 0 48 56" aria-hidden="true" style="--c:#9a86c9"><use href="#bk"/></svg>
       <div class="grade-card-info">
         <div class="grade-card-name"><ruby>英検<rt>えいけん</rt></ruby>５<ruby>級<rt>きゅう</rt></ruby></div>
-        <div class="grade-card-desc"><ruby>小学生<rt>しょうがくせい</rt></ruby>〜<ruby>中学<rt>ちゅうがく</rt></ruby>1<ruby>年生<rt>ねんせい</rt></ruby>レベル・218語＋<ruby>熟語<rt>じゅくご</rt></ruby>20</div>
+        <div class="grade-card-desc">小学生〜中学1年生レベル・218語＋熟語20</div>
       </div>
     </div>
   </div>
+  <a class="grade-extra" href="./tantanjukugo/">📖 教科書 単熟語プリント（書き取り・クイズ）</a>
   <div class="grade-loading" id="grade-loading">⏳ よみこみちゅう…</div>
 </div>
 
@@ -1005,7 +1025,7 @@
       <div class="mc-name">タイピング</div>
       <div class="mc-desc"><ruby>英語<rt>えいご</rt></ruby>をうちこんでみよう</div>
     </div>
-    <div class="menu-card" style="border-color:#ff7675;" onclick="go('weakwords')">
+    <div class="menu-card" style="border-color:#e08583;" onclick="go('weakwords')">
       <div class="mc-em">📕</div>
       <div class="mc-name">苦手リスト</div>
       <div class="mc-desc">まちがえた<ruby>単語<rt>たんご</rt></ruby>を<ruby>復習<rt>ふくしゅう</rt></ruby></div>
@@ -1013,7 +1033,7 @@
   </div>
 
   <!-- Time Attack button -->
-  <button class="btn btn-block" style="background:linear-gradient(135deg,#fd79a8,#e17055);color:#fff;font-size:17px;padding:16px;border-radius:var(--radius);margin-bottom:14px;" onclick="go('timeatk')">
+  <button class="btn btn-block" style="background:linear-gradient(135deg,#df9bb3,#d68a6b);color:#fff;font-size:17px;padding:16px;border-radius:var(--radius);margin-bottom:14px;" onclick="go('timeatk')">
     ⏱️ タイムアタック！ <span id="h-ta-best" style="font-size:12px;opacity:.8;"></span>
   </button>
 
@@ -1067,7 +1087,7 @@
               </div>
             </div>
             <!-- 例文ペア -->
-            <div class="fc-back-row" id="fc-ex-row" style="border-top: 1px solid rgba(108,92,231,0.15); padding-top: 10px;">
+            <div class="fc-back-row" id="fc-ex-row" style="border-top: 1px solid rgba(100,112,196,0.15); padding-top: 10px;">
               <div class="fc-back-col-en">
                 <div class="fc-back-en-ex" id="fc-back-en-ex2"></div>
               </div>
@@ -1209,7 +1229,7 @@
       <div style="font-size:56px;margin-bottom:10px;">⏱️</div>
       <div style="font-size:18px;font-weight:bold;margin-bottom:4px;">60びょうで何問こたえられる？</div>
       <div class="ta-best" id="ta-best-disp">ベストスコア: -</div>
-      <button class="btn btn-block" style="background:linear-gradient(135deg,#fd79a8,#e17055);color:#fff;font-size:18px;padding:16px;" onclick="taStart()">🚀 スタート！</button>
+      <button class="btn btn-block" style="background:linear-gradient(135deg,#df9bb3,#d68a6b);color:#fff;font-size:18px;padding:16px;" onclick="taStart()">🚀 スタート！</button>
     </div>
   </div>
 
@@ -1330,14 +1350,14 @@
       <div style="font-size:13px;font-weight:bold;">🎯 目標設定日</div>
       <div style="font-size:11px;color:var(--text-sub);margin-top:2px;">全部おぼえたい日をえらぶと、1日の目標数を自動で計算します（いま選んでいる級・<span id="p-goal-label"></span>）</div>
       <input type="hidden" id="p-goal-date">
-      <button class="btn btn-block" id="p-goal-btn" onclick="goalCalToggle()" style="margin-top:8px;min-height:44px;background:#f0edff;color:var(--primary);border:1.5px solid var(--primary-light);"></button>
+      <button class="btn btn-block" id="p-goal-btn" onclick="goalCalToggle()" style="margin-top:8px;min-height:44px;background:#eef0fa;color:var(--primary);border:1.5px solid var(--primary-light);"></button>
       <div class="gcal hidden" id="p-goal-cal"></div>
-      <div style="text-align:center;margin-top:6px;"><button class="btn" onclick="goalClear()" style="min-height:36px;font-size:12px;background:#f6f6f8;color:var(--text-sub);">目標をクリア</button></div>
+      <div style="text-align:center;margin-top:6px;"><button class="btn" onclick="goalClear()" style="min-height:54px;font-size:13px;background:#f6f6f8;color:var(--text-sub);">目標をクリア</button></div>
       <div id="p-goal-preview" style="font-size:15px;font-weight:bold;margin-top:8px;color:var(--primary);min-height:20px;text-align:center;"></div>
     </div>
   </div>
 
-  <button class="btn btn-block" onclick="go('wordlist')" style="margin-top:6px;background:#f0edff;color:var(--primary);border:1.5px solid var(--primary-light);">
+  <button class="btn btn-block" onclick="go('wordlist')" style="margin-top:6px;background:#eef0fa;color:var(--primary);border:1.5px solid var(--primary-light);">
     📋 全単語一覧を見る
   </button>
   <button class="btn btn-danger btn-block" onclick="pReset()" style="margin-top:6px;">
@@ -1388,7 +1408,7 @@
         Lv.3→4：300pt　Lv.4→5：500pt
       </div>
     </div>
-    <button class="btn btn-block" style="margin-top:14px;background:#f0edff;color:var(--primary);border:1.5px solid var(--primary-light);" onclick="changeChar()">🔄 キャラクターをかえる</button>
+    <button class="btn btn-block" style="margin-top:14px;background:#eef0fa;color:var(--primary);border:1.5px solid var(--primary-light);" onclick="changeChar()">🔄 キャラクターをかえる</button>
   </div>
 </div><div class="col">
   <!-- Collection -->
@@ -1438,7 +1458,7 @@ let currentGrade = null;
 // ────────────────────────────────────────────────────────────
 // GRADE SELECT
 // ────────────────────────────────────────────────────────────
-const GRADE_LABELS = { '1': '英検1級', '2': '英検2級', 'pre2': '英検準2級', 'pre2plus': '英検準2級プラス', '3': '英検3級', '4': '英検4級', '5': '英検5級' };
+const GRADE_LABELS = { '1': '英検1級', '2': '英検2級', 'pre1': '英検準1級', 'pre2': '英検準2級', 'pre2plus': '英検準2級プラス', '3': '英検3級', '4': '英検4級', '5': '英検5級' };
 
 function showGradeSelect() {
   document.getElementById('grade-select-overlay').classList.remove('hidden');
@@ -1807,14 +1827,14 @@ function qAns(idx) {
     srsUpdate(q.id, true);
     save();
     $('q-fb-text').textContent  = '✅ せいかい！すごい！';
-    $('q-fb-text').style.color  = '#00b894';
+    $('q-fb-text').style.color  = '#3f9a86';
   } else {
     $('qc'+idx).classList.add('wrong');
     $('qc'+S.q.correctIdx).classList.add('reveal');
     trackMistake(q.id);
     srsUpdate(q.id, false);
     $('q-fb-text').textContent  = '❌ ざんねん…';
-    $('q-fb-text').style.color  = '#ff7675';
+    $('q-fb-text').style.color  = '#e08583';
   }
   addPoints(ok);
   recordDaily();
@@ -1925,14 +1945,14 @@ function tAns(ok) {
     srsUpdate(q.id, true);
     save();
     $('t-fb-text').textContent  = '✅ せいかい！すごい！';
-    $('t-fb-text').style.color  = '#00b894';
+    $('t-fb-text').style.color  = '#3f9a86';
     $('t-fb-detail').textContent= `こたえ: ${q.w}`;
   } else {
     inp.className = 't-input wrong';
     trackMistake(q.id);
     srsUpdate(q.id, false);
     $('t-fb-text').textContent  = '❌ ざんねん…';
-    $('t-fb-text').style.color  = '#ff7675';
+    $('t-fb-text').style.color  = '#e08583';
     $('t-fb-detail').textContent= `せいかい: ${q.w}`;
   }
   addPoints(ok);
@@ -4429,6 +4449,65 @@ window.addEventListener('load', ()=>{
         .catch(err => console.warn('[SW] 登録失敗:', err));
     });
   }
+</script>
+<script src="ruby-dict.js"></script>
+<script>
+// ── 漢字ルビの統一: 画面に出る漢字すべてにふりがな（ルビ）を自動で付ける ──
+(function(){
+  var R = window.RUBY_DICT; if (!R) return;
+  var KJ = /[\u4e00-\u9fff\u3005\u3007]/, DG = /[0-9０-９]/;
+  var esc = function(c){ return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c; };
+  function conv(t){
+    var out='', i=0, changed=false, n=t.length;
+    while (i<n) {
+      var ch=t[i], prev=t[i-1]||'';
+      var ctx = prev && (KJ.test(prev) || DG.test(prev));
+      if (KJ.test(ch) && DG.test(prev) && R.c[ch]) { out+='<ruby>'+ch+'<rt>'+R.c[ch]+'</rt></ruby>'; i++; changed=true; continue; }
+      var hit=null;
+      for (var L=Math.min(10,n-i); L>=1; L--) {
+        var k=t.substr(i,L);
+        if (L===1 && !KJ.test(k)) break;
+        var h = ctx ? (R.p[k]||R.d[k]) : (R.d[k]||R.p[k]);
+        if (h) { hit=[L,h]; break; }
+      }
+      if (hit) { out+=hit[1]; i+=hit[0]; changed=true; } else { out+=esc(ch); i++; }
+    }
+    return changed ? out : null;
+  }
+  var SKIP = 'ruby,script,style,textarea,input,select,option,title,iframe,[data-noruby]';
+  function run(root){
+    if (!root) return;
+    if (root.nodeType===3) root = root.parentNode;
+    if (!root || !root.nodeType) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), list=[], n;
+    while ((n=w.nextNode())) { if (KJ.test(n.nodeValue) && n.parentElement && !n.parentElement.closest(SKIP)) list.push(n); }
+    list.forEach(function(node){
+      var h = conv(node.nodeValue); if (!h) return;
+      var tpl = document.createElement('template'); tpl.innerHTML = h;
+      node.parentNode.replaceChild(tpl.content, node);
+    });
+  }
+  var pend=new Set(), timer=0, busy=false;
+  var mo = new MutationObserver(function(ms){
+    if (busy) return;
+    ms.forEach(function(m){
+      if (m.type==='characterData') pend.add(m.target);
+      else m.addedNodes.forEach(function(x){ pend.add(x); });
+    });
+    if (!timer) timer=setTimeout(flush,0);
+  });
+  function flush(){
+    timer=0; busy=true; mo.disconnect();
+    try { pend.forEach(function(x){ if (document.contains(x) || x.nodeType===3) run(x); }); } finally {
+      pend.clear(); busy=false;
+      mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+    }
+    if (window.fitScreen) try { window.fitScreen(); } catch(e){}
+  }
+  function init(){ run(document.body); mo.observe(document.body,{childList:true,subtree:true,characterData:true}); if (window.fitScreen) try{ window.fitScreen(); }catch(e){} }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+  window.autoRuby = run;
+})();
 </script>
 </body>
 </html>
