@@ -686,7 +686,7 @@
       var sc=document.querySelector('.screen.active'); if(!sc)return;
       var fit=sc.querySelector(':scope > .fit'); if(!fit)return;
       if(innerWidth<700){fit.style.zoom='';return}
-      if(sc.id==='screen-wordlist'){fit.style.zoom='';return}
+      if(sc.id==='screen-wordlist'||sc.id==='screen-typing'){fit.style.zoom='';return}
       var cs=getComputedStyle(sc);
       var H=sc.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
       var listy=(sc.id==='screen-weakwords');
@@ -736,10 +736,17 @@
 </script>
 <style>
 @media (min-width:700px){
-  .btn-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:clamp(6px,1.2vh,14px)}
-  .btn-pair>.btn{margin-bottom:0!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;min-height:64px}
-  .btn-pair>a.btn span{font-size:10px!important}
   #mode-words,#mode-phrases{min-height:46px}
+}
+</style>
+<style>
+#screen-typing{padding:0!important}
+#screen-typing .fit{max-width:none!important;width:100%;margin:0!important;padding:0!important;display:block;zoom:1!important}
+#typing-frame{display:block;width:100%;height:calc(100dvh - var(--top,44px) - var(--navh,64px) - 12px);border:0;background:transparent}
+@media (min-width:700px){
+  #screen-typing.active{display:flex;flex-direction:column;overflow:hidden}
+  #screen-typing .fit{flex:1 1 auto;min-height:0;height:100%}
+  #typing-frame{height:100%}
 }
 </style>
 </head>
@@ -978,17 +985,10 @@
     </div>
   </div>
 
-<div class="btn-pair">
-  <!-- Keyboard typing (アクティメソッド式) -->
-  <a class="btn btn-block" href="./typing/" style="display:block;text-align:center;text-decoration:none;background:linear-gradient(135deg,#2a9fb5,#3bb273);color:#fff;font-size:16px;padding:12px;border-radius:var(--radius);margin-bottom:14px;">
-    ⌨️ キーボードタイピング練習 <span style="display:block;font-size:11px;opacity:.9;margin-top:2px;">パソコン・外付けキーボードで、指の使い方から練習</span>
-  </a>
-
   <!-- Time Attack button -->
   <button class="btn btn-block" style="background:linear-gradient(135deg,#fd79a8,#e17055);color:#fff;font-size:17px;padding:16px;border-radius:var(--radius);margin-bottom:14px;" onclick="go('timeatk')">
     ⏱️ タイムアタック！ <span id="h-ta-best" style="font-size:12px;opacity:.8;"></span>
   </button>
-</div>
 
   <div class="card" style="text-align:center;">
     <div style="font-size:13px;margin-bottom:4px;">🎯 きょうの<ruby>目標<rt>もくひょう</rt></ruby></div>
@@ -1138,65 +1138,7 @@
   TYPING
   ============================================================ -->
 <div class="screen" id="screen-typing">
-  <div class="screen-title">⌨️ タイピング</div>
-
-  <!-- Start -->
-  <div id="t-start">
-    <div class="card" style="text-align:center;padding:26px;">
-      <div style="font-size:50px;margin-bottom:10px;">⌨️</div>
-      <div style="font-size:17px;font-weight:bold;margin-bottom:6px;">
-        <ruby>意味<rt>いみ</rt></ruby>を<ruby>見<rt>み</rt></ruby>て<ruby>英語<rt>えいご</rt></ruby>を<ruby>打<rt>う</rt></ruby>ちこもう！
-      </div>
-      <div style="font-size:12px;color:var(--text-sub);margin-bottom:18px;">10もんチャレンジ ⭐</div>
-      <button class="btn btn-warning btn-block" onclick="tStart()">🚀 スタート！</button>
-    </div>
-  </div>
-
-  <!-- Game -->
-  <div id="t-game" class="hidden">
-    <div class="counter-row">
-      <span><span id="t-num">1</span> / 10もん</span>
-      <span class="star-badge">⭐ <span id="t-stars">0</span></span>
-    </div>
-    <div class="prog-wrap"><div class="prog-fill" id="t-prog" style="width:10%"></div></div>
-
-    <div class="card" style="text-align:center;padding:22px;">
-      <div style="font-size:13px;color:var(--text-sub);">意味</div>
-      <div class="t-meaning-box" id="t-meaning">できること</div>
-      <div class="t-reading-sub">（カタカナ: <span id="t-kana"></span>）</div>
-      <div style="font-size:12px;color:var(--text-sub);margin-bottom:10px;">
-        <ruby>英語<rt>えいご</rt></ruby><ruby>文字数<rt>もじすう</rt></ruby>: <span id="t-len"></span><ruby>文字<rt>もじ</rt></ruby>
-      </div>
-      <input type="text" class="t-input" id="t-input"
-             placeholder="ここに入力..." autocomplete="off" autocorrect="off"
-             autocapitalize="off" spellcheck="false" oninput="tCheck()">
-    </div>
-
-    <button class="hint-btn" id="t-hint-btn" onclick="tHint()">💡 ヒント（さいしょの<ruby>文字<rt>もじ</rt></ruby>をみる）</button>
-    <div id="t-hint-box" class="hidden" style="text-align:center;font-size:16px;color:var(--primary);font-weight:bold;margin-bottom:10px;"></div>
-
-    <div id="t-submit">
-      <button class="btn btn-warning btn-block" onclick="tSubmit()">✅ かくにん！</button>
-    </div>
-
-    <div id="t-fb" class="hidden fb-row fade-up">
-      <div class="fb-text"   id="t-fb-text"></div>
-      <div class="fb-detail" id="t-fb-detail"></div>
-      <button class="btn btn-primary" onclick="tNext()">つぎへ →</button>
-    </div>
-  </div>
-
-  <!-- Result -->
-  <div id="t-result" class="hidden result-box fade-up">
-    <div class="result-emoji"   id="t-r-em">🎉</div>
-    <div class="result-num"><span id="t-r-score">0</span>/10</div>
-    <div class="result-label"><ruby>正解<rt>せいかい</rt></ruby></div>
-    <div class="result-comment" id="t-r-comment"></div>
-    <div class="result-btns">
-      <button class="btn btn-warning" onclick="tRestart()">もう一度！</button>
-      <button class="btn btn-info"    onclick="go('home')">ホームへ</button>
-    </div>
-  </div>
+  <iframe id="typing-frame" src="typing/index.html?embed=1" title="タイピング"></iframe>
 </div>
 
 <!-- ============================================================
@@ -1600,6 +1542,31 @@ function checkStreak() {
 }
 
 // ────────────────────────────────────────────────────────────
+// TYPING（キーボード練習: typing/index.html に、選んだ級の単語を渡す）
+// ────────────────────────────────────────────────────────────
+function typingSend() {
+  const f = document.getElementById('typing-frame');
+  if (!f || !f.contentWindow) return;
+  const vocab = getActiveVocab();
+  if (!vocab || !vocab.length) return;
+  const phrase = currentMode === 'phrases';
+  f.contentWindow.postMessage({
+    type: 'eitango-words',
+    key: currentGrade + '-' + currentMode,
+    label: (GRADE_LABELS[currentGrade] || currentGrade) + (phrase ? '・熟語' : '・単語'),
+    phrase,
+    items: vocab.map(x => [x.w, (x.m || []).slice(0, 2).join('、')])
+  }, '*');
+}
+function typingOpen() {
+  typingSend();
+  try { document.getElementById('typing-frame').contentWindow.focus(); } catch (e) {}
+}
+window.addEventListener('message', e => {
+  if (e.data && e.data.type === 'typing-ready') typingSend();
+});
+
+// ────────────────────────────────────────────────────────────
 // NAVIGATION
 // ────────────────────────────────────────────────────────────
 function go(name) {
@@ -1613,6 +1580,7 @@ function go(name) {
   if (name==='gacha')     gachaUpdate();
   if (name==='weakwords') wwUpdate();
   if (name==='timeatk')   taInit();
+  if (name==='typing')    typingOpen();
   if (name==='wordlist')  { wlCurrentFilter='all'; document.querySelectorAll('.wl-filter-btn').forEach((b,i)=>b.classList.toggle('active',i===0)); wlRender(); }
   const badge = $('char-badge');
   if (S.char.id && ['flashcard','quiz','typing'].includes(name)) {

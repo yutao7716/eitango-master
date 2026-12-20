@@ -1,5 +1,5 @@
 // えいたんごマスター Service Worker
-const CACHE_NAME = 'eitango-v5';
+const CACHE_NAME = 'eitango-v6';
 
 // キャッシュするリソース（初回インストール時）
 const PRECACHE_URLS = [
