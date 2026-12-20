@@ -10,6 +10,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.5}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -32,10 +33,10 @@ section{display:none}section.on{display:block}
 .missli{margin:10px 0 0;padding:0;list-style:none;text-align:left;font-size:15px}.missli b{font-family:"DejaVu Sans",system-ui,sans-serif}
 .cnt{text-align:center;color:var(--sub);font-size:13px;margin-bottom:8px}
 </style>
-<header><a href="../" style="font-size:13px;color:var(--accent);text-decoration:none;font-weight:700">← えいたんごマスターにもどる</a><h1>🏠 英単語れんしゅう</h1><p>単元と範囲をえらんでね</p></header>
-<div style="max-width:640px;margin:8px auto 0;padding:0 12px"><select id="unit" style="width:100%;min-height:48px;padding:10px;font-size:16px;font-weight:700;border:2px solid var(--accent);border-radius:12px;background:var(--card);color:var(--ink)"><option value="1" selected>単熟語1</option><option value="2">単熟語2</option><option value="3">単熟語3</option><option value="4">単熟語4</option><option value="5">単熟語5</option><option value="6">単熟語6</option><option value="7">単熟語7</option><option value="8">単熟語8</option><option value="9">単熟語9</option><option value="10">単熟語10</option><option value="11">単熟語11</option><option value="12">単熟語12</option><option value="13">単熟語13</option><option value="14">単熟語14</option><option value="15">単熟語15</option><option value="16">単熟語16</option><option value="17">単熟語17</option><option value="18">単熟語18</option><option value="19">単熟語19</option><option value="20">単熟語20</option><option value="0">ぜんぶの単元（320語）</option></select></div>
-<div id="sets" style="display:flex;gap:6px;max-width:640px;margin:4px auto 0;padding:0 12px">
-<button class="chip on" data-s="1">前半 1-8</button><button class="chip" data-s="2">後半 9-16</button><button class="chip" data-s="0">ぜんぶ</button><button class="chip" data-s="-1" id="chipmiss">にがて</button></div>
+<header><h1>🏠 英単語れんしゅう</h1><a href="../" style="font-size:13px;color:var(--accent);text-decoration:none;font-weight:700">← えいたんごマスターにもどる</a></header>
+<div class="ctl"><select id="unit"><option value="1" selected>単熟語1</option><option value="2">単熟語2</option><option value="3">単熟語3</option><option value="4">単熟語4</option><option value="5">単熟語5</option><option value="6">単熟語6</option><option value="7">単熟語7</option><option value="8">単熟語8</option><option value="9">単熟語9</option><option value="10">単熟語10</option><option value="11">単熟語11</option><option value="12">単熟語12</option><option value="13">単熟語13</option><option value="14">単熟語14</option><option value="15">単熟語15</option><option value="16">単熟語16</option><option value="17">単熟語17</option><option value="18">単熟語18</option><option value="19">単熟語19</option><option value="20">単熟語20</option><option value="0">ぜんぶの単元（320語）</option></select>
+<div id="sets">
+<button class="chip on" data-s="1">前半 1-8</button><button class="chip" data-s="2">後半 9-16</button><button class="chip" data-s="0">ぜんぶ</button><button class="chip" data-s="-1" id="chipmiss">にがて</button></div></div>
 <nav role="tablist">
 <button role="tab" aria-selected="true" data-t="cards">カード</button>
 <button role="tab" aria-selected="false" data-t="write">書き取り</button>
@@ -562,5 +563,44 @@ $("#unit").value=String(CU);setChips();
 W=pick();cd=W.slice();ci=0;cRender();lRender();updMiss();
 showTab(["cards","write","quiz","list"].includes(ST.t)?ST.t:"cards");
 </script>
+<style>
+/* ---- iPad: スクロールなしで1画面に収める ---- */
+:root{--w:880px}
+html,body{height:100%}
+body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px 2px;max-width:var(--w);width:100%;margin:0 auto}
+h1{font-size:18px}
+header p{display:none}
+.ctl{display:flex;gap:8px;align-items:center;max-width:var(--w);width:100%;margin:2px auto 0;padding:0 12px}
+.ctl select{flex:1 1 200px;min-width:0;min-height:44px;padding:6px 10px;font-size:16px;font-weight:700;border:2px solid var(--accent);border-radius:12px;background:var(--card);color:var(--ink)}
+#sets{display:flex;gap:6px;flex:2 1 300px}
+.chip{min-height:44px;padding:4px 2px}
+nav{max-width:var(--w);width:100%;margin:6px auto}
+nav button{padding:8px 4px}
+main{flex:1;min-height:0;max-width:var(--w);width:100%;padding:2px 12px max(10px,env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
+section.on{display:flex;flex-direction:column;min-height:100%}
+.row{margin-top:8px}
+.cnt{margin-bottom:4px}
+.btn{min-height:44px;padding:8px 16px}
+/* カード */
+.flip{flex:1;min-height:0;display:flex}
+.face{min-height:0!important;flex:1;padding:12px}
+.en{font-size:clamp(30px,7vh,52px)}
+.jp{font-size:clamp(26px,6vh,42px)}
+.hint{margin-top:4px}
+/* 書き取り */
+#write .prompt{flex:1;display:flex;flex-direction:column;justify-content:center;padding:12px}
+#win{margin-top:8px;padding:8px;font-size:clamp(22px,4.5vh,30px)}
+.letters{margin-top:4px;min-height:30px;font-size:clamp(20px,3.8vh,26px)}
+.msg{margin-top:4px}
+/* クイズ */
+#qbox{flex:1;display:flex;flex-direction:column;justify-content:center;padding:12px}
+.opts{margin-top:8px;gap:8px;grid-template-columns:1fr 1fr}
+.opt{padding:clamp(8px,2.2vh,16px) 10px;font-size:clamp(17px,3vh,22px)}
+/* 一覧だけは長いので画面内でスクロール */
+#list{overflow:auto}
+/* 横向き・低い画面 */
+@media (max-height:700px){h1{font-size:16px}.btn{min-height:40px;padding:6px 14px}.chip,.ctl select{min-height:40px}nav button{padding:6px 4px}}
+</style>
 </body>
 </html>
