@@ -101,6 +101,12 @@
   .stat{background:#f5f9fb;border-radius:14px;padding:14px;text-align:center}
   .stat .v{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
   .stat .l{font-size:12px;color:var(--sub)}
+  .ladder{display:flex;gap:6px;margin:10px 0 6px;flex-wrap:wrap}
+  .ladder span{min-width:38px;text-align:center;padding:4px 8px;border-radius:999px;background:#eef1f5;color:var(--sub);font-weight:700;font-size:14px}
+  .ladder span.cur{background:var(--accent);color:#fff;transform:scale(1.12)}
+  .ladder span.done{background:#d9efe2;color:#2d7a50}
+  .nextrank{background:#fff8e6;border:2px solid #f2d98a;border-radius:12px;padding:10px 14px;margin:8px 0;line-height:1.7;font-size:14px}
+  .nextrank b{color:var(--accent2)}
   .rank{font-size:56px;font-weight:900;color:var(--accent2);text-align:center;line-height:1}
   .misslist{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
   .misslist span{background:#fdecec;color:#a33;border-radius:8px;padding:4px 10px;font-size:14px}
@@ -197,6 +203,8 @@
       </div>
       <div><div class="rank" id="rRank">A</div><div style="text-align:center;font-size:12px;color:var(--sub)">ランク</div></div>
     </div>
+    <div class="ladder" id="rLadder"></div>
+    <div class="nextrank" id="rNext"></div>
     <div class="memo hidden" id="rMemo"></div>
     <div class="stats">
       <div class="stat"><div class="v" id="rTime">0</div><div class="l">かかった時間（秒）</div></div>
@@ -518,6 +526,26 @@ function quit(){
   if(S?.started) addPractice(elapsed());
   show("menu"); renderMenu();
 }
+const RANKS=[["D",0],["C",30],["B",80],["A",140],["S",200],["S+",300]];
+function renderNextRank(score,kpm,acc,rank){
+  const idx=RANKS.findIndex(r=>r[0]===rank);
+  $("rLadder").innerHTML=RANKS.map((r,i)=>`<span class="${i<idx?"done":i===idx?"cur":""}">${r[0]}</span>`).join("");
+  const box=$("rNext");
+  if(idx>=RANKS.length-1){
+    box.innerHTML=`いまのランクは <b>${rank}</b>、いちばん上のランクです！ すごい！ 次は「かくし打ち」や「聞いて打つ」で、さらに力をためそう。`;
+    return;
+  }
+  const [nr,th]=RANKS[idx+1];
+  const a=Math.max(acc,1)/100;
+  const needKpm=Math.ceil(th/(a*a*a));
+  const needAcc=Math.ceil(100*Math.cbrt(th/Math.max(kpm,1)));
+  let tips=[];
+  tips.push(`いまの正確さ ${acc}% のままなら、1分あたり <b>${needKpm}けん</b>（いまより あと${Math.max(needKpm-kpm,1)}けん）`);
+  if(needAcc<=100 && needAcc>acc) tips.push(`または、いまの速さのまま正確さを <b>${needAcc}%</b> まで上げる`);
+  const cheer = acc<95 ? "ミスをへらすのが、ランクアップのいちばんの近道！ ゆっくりでも まちがえずに打とう。"
+                       : "正確さはバッチリ！ 指の動きになれて、すこしずつスピードアップしよう。";
+  box.innerHTML=`いまのランクは <b>${rank}</b>。次の <b>${nr}</b> ランクまで あとスコア ${Math.max(Math.ceil(th-score),1)}点！<br>${tips.join("<br>")}で ${nr} ランクにあがれるよ。<br>${cheer}`;
+}
 function finish(){
   clearInterval(S.timer);
   $("pBar").style.width="100%";
@@ -534,6 +562,7 @@ function finish(){
   $("rAcc").textContent = acc;
   $("rMiss").textContent = S.miss;
   $("rRank").textContent = rank;
+  renderNextRank(score,kpm,acc,rank);
   $("rMsg").textContent = {"S+":"タイピング上級者！ かくし打ちや聞いて打つにも挑戦しよう。",S:"すばらしい！ 次のステップに進もう。",A:"よくできました！",B:"いい調子！ もう一度でAをねらおう。",C:"正確さを大切に、ゆっくりでOK。",D:"ホームポジションを意識して、もう一度やってみよう。"}[rank];
   const ml = $("rMissList"); ml.innerHTML="";
   [...S.missWords].forEach(w=>{ const s=document.createElement("span"); s.textContent=w; ml.appendChild(s); });
