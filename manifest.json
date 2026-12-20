@@ -1,6 +1,6 @@
 {
-  "name": "えいたんごマスター",
-  "short_name": "えいたんご",
+  "name": "英単語マスター",
+  "short_name": "英単語",
   "description": "英検対応 英単語学習アプリ（5級〜2級）",
   "start_url": "./",
   "display": "standalone",
