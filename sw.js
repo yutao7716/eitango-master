@@ -1,5 +1,5 @@
 // えいたんごマスター Service Worker
-const CACHE_NAME = 'eitango-v6';
+const CACHE_NAME = 'eitango-v7';
 
 // キャッシュするリソース（初回インストール時）
 const PRECACHE_URLS = [
@@ -8,6 +8,7 @@ const PRECACHE_URLS = [
   './words/grade-1.json',
   './words/grade-2.json',
   './words/grade-pre2.json',
+  './words/grade-pre2plus.json',
   './words/grade-3.json',
   './words/grade-4.json',
   './words/grade-5.json',

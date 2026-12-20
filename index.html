@@ -464,6 +464,7 @@
     .grade-card.g1   { border-color: #6c5ce7; }
     .grade-card.g2   { border-color: #0984e3; }
     .grade-card.pre2 { border-color: var(--primary); }
+    .grade-card.pre2plus { border-color: #e84393; }
     .grade-card.g3   { border-color: #e17055; }
     .grade-card.g4   { border-color: var(--accent2); }
     .grade-card.g5   { border-color: #00b894; }
@@ -804,6 +805,13 @@
       <div class="grade-card-info">
         <div class="grade-card-name"><ruby>英検<rt>えいけん</rt></ruby><ruby>準<rt>じゅん</rt></ruby>２<ruby>級<rt>きゅう</rt></ruby></div>
         <div class="grade-card-desc"><ruby>中学生<rt>ちゅうがくせい</rt></ruby>〜<ruby>高校生<rt>こうこうせい</rt></ruby>レベル・400語</div>
+      </div>
+    </div>
+    <div class="grade-card pre2plus" onclick="selectGrade('pre2plus')">
+      <span class="grade-card-em">🚀</span>
+      <div class="grade-card-info">
+        <div class="grade-card-name"><ruby>英検<rt>えいけん</rt></ruby><ruby>準<rt>じゅん</rt></ruby>２<ruby>級<rt>きゅう</rt></ruby>プラス</div>
+        <div class="grade-card-desc"><ruby>書<rt>か</rt></ruby>き<ruby>取<rt>と</rt></ruby>りプリント・1000語＋<ruby>熟語<rt>じゅくご</rt></ruby>285</div>
       </div>
     </div>
     <div class="grade-card g3" onclick="selectGrade('3')">
@@ -1430,7 +1438,7 @@ let currentGrade = null;
 // ────────────────────────────────────────────────────────────
 // GRADE SELECT
 // ────────────────────────────────────────────────────────────
-const GRADE_LABELS = { '1': '英検1級', '2': '英検2級', 'pre2': '英検準2級', '3': '英検3級', '4': '英検4級', '5': '英検5級' };
+const GRADE_LABELS = { '1': '英検1級', '2': '英検2級', 'pre2': '英検準2級', 'pre2plus': '英検準2級プラス', '3': '英検3級', '4': '英検4級', '5': '英検5級' };
 
 function showGradeSelect() {
   document.getElementById('grade-select-overlay').classList.remove('hidden');
@@ -1584,7 +1592,7 @@ function typingSend() {
     key: currentGrade + '-' + currentMode,
     label: (GRADE_LABELS[currentGrade] || currentGrade) + (phrase ? '・熟語' : '・単語'),
     phrase,
-    items: vocab.map(x => [x.w, (x.m || []).slice(0, 2).join('、')])
+    items: vocab.map(x => [x.w.replace(/\s*[~～〜]/g, '').replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim(), (x.m || []).slice(0, 2).join('、')])
   }, '*');
 }
 function typingOpen() {
