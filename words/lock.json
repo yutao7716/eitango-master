@@ -1,0 +1,17 @@
+{
+ "v": 1,
+ "salt": "GwczjBthMyUZI/2ab8Fmmw==",
+ "iterations": 600000,
+ "check": "tantanjukugo",
+ "files": {
+  "grade-1": "58331611419d",
+  "grade-2": "5f0d1c3f7ea6",
+  "grade-3": "6f6c48813938",
+  "grade-4": "6f44c95d3ad8",
+  "grade-5": "1658315fba9f",
+  "grade-pre1": "bf9b20fe7ca0",
+  "grade-pre2": "16afeb86bc99",
+  "grade-pre2plus": "9c91b7351432",
+  "tantanjukugo": "706c16661ae2"
+ }
+}

@@ -1,5 +1,5 @@
 // えいたんごマスター Service Worker
-const CACHE_NAME = 'eitango-v17';
+const CACHE_NAME = 'eitango-v18';
 
 // キャッシュするリソース（初回インストール時）
 const PRECACHE_URLS = [
@@ -7,21 +7,26 @@ const PRECACHE_URLS = [
   './index.html',
   './typing/index.html',
   './ruby-dict.js',
-  './words/grade-1.json',
-  './words/grade-2.json',
-  './words/grade-pre1.json',
-  './words/grade-pre2.json',
-  './words/grade-pre2plus.json',
-  './words/grade-3.json',
-  './words/grade-4.json',
-  './words/grade-5.json',
+  './lock.js',
+  './tantanjukugo/index.html',
 ];
+
+// 暗号化した単語データもまとめて保存（オフライン用）。取れなくてもインストールは続ける
+async function cacheData(cache) {
+  try {
+    const res = await fetch('./words/lock.json', { cache: 'no-cache' });
+    if (!res.ok) return;
+    await cache.put('./words/lock.json', res.clone());
+    const { files } = await res.json();
+    await Promise.allSettled(Object.entries(files).map(([n, v]) => cache.add(`./words/${n}.enc?v=${v}`)));
+  } catch (e) {}
+}
 
 // ── インストール：静的リソースを事前キャッシュ ──
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(PRECACHE_URLS);
+      return cache.addAll(PRECACHE_URLS).then(() => cacheData(cache));
     }).then(() => self.skipWaiting())
   );
 });
@@ -53,7 +58,8 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
 
   // HTML（index.html等）はネットワーク優先：更新を即反映、オフライン時のみキャッシュ
-  if (isHtmlRequest(event.request)) {
+  const isLock = new URL(event.request.url).pathname.endsWith('/words/lock.json');
+  if (isLock || isHtmlRequest(event.request)) {
     event.respondWith(
       fetch(event.request, { cache: 'no-cache' }).then(response => {  // 毎回サーバーに更新を確認する
         if (response && response.status === 200 && response.type !== 'opaque') {
@@ -62,7 +68,7 @@ self.addEventListener('fetch', event => {
         }
         return response;
       }).catch(() =>
-        caches.match(event.request, { ignoreSearch: true }).then(cached => cached || caches.match('./index.html'))
+        caches.match(event.request, { ignoreSearch: true }).then(cached => cached || (isLock ? Response.error() : caches.match('./index.html')))
       )
     );
     return;
@@ -79,7 +85,7 @@ self.addEventListener('fetch', event => {
         const cloned = response.clone();
         caches.open(CACHE_NAME).then(cache => cache.put(event.request, cloned));
         return response;
-      }).catch(() => caches.match('./index.html'));
+      }).catch(() => Response.error());
     })
   );
 });

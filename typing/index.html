@@ -253,6 +253,7 @@
   </section>
 </div>
 
+<script src="../lock.js"></script>
 <script>
 /* ===== 教材データ =====
    えいたんごマスターで選んだ級の英単語（または熟語）を、10語ずつのステップにして練習します。
@@ -293,21 +294,16 @@ addEventListener("message", e=>{
   setWords(d);
 });
 // 単独で開いたとき: ?grade=pre2&mode=words、なければ前回えいたんごマスターで選んだ級
-function loadStandalone(){
+async function loadStandalone(){
   if(parent!==window) return;
   const q = new URLSearchParams(location.search);
   let g = q.get("grade"); try{ g = g || localStorage.getItem("eitan_grade"); }catch(e){}
   g = g || "pre2";
   const phrase = q.get("mode")==="phrases";
-  const sc = document.createElement("script");
-  sc.src = "../words/grade-"+encodeURIComponent(g)+".js";
-  sc.onload = ()=>{
-    const data = (window.__WORD_DATA__||{})[g]; if(!data) return;
+  let data; try{ data = await EitanLock.json("grade-"+g); }catch(e){ return; }
     const list = phrase ? (data.phrases||[]) : (data.words||[]);
     setWords({ key:g+"-"+(phrase?"phrases":"words"), label:"級: "+g+(phrase?"・熟語":"・単語"), phrase,
                items:list.map(x=>[x.w,(x.m||[]).slice(0,2).join("、")]) });
-  };
-  document.head.appendChild(sc);
 }
 
 /* ===== 指の割り当て（US配列） ===== */

@@ -16,3 +16,7 @@ __pycache__/
 # Editor backups
 *~
 *.swp
+
+# 公開しないもの（単語の元データ・教材の画像）
+private/
+text/
