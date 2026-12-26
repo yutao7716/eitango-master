@@ -1,10 +1,11 @@
 // えいたんごマスター Service Worker
-const CACHE_NAME = 'eitango-v16';
+const CACHE_NAME = 'eitango-v17';
 
 // キャッシュするリソース（初回インストール時）
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './typing/index.html',
   './ruby-dict.js',
   './words/grade-1.json',
   './words/grade-2.json',
@@ -54,14 +55,14 @@ self.addEventListener('fetch', event => {
   // HTML（index.html等）はネットワーク優先：更新を即反映、オフライン時のみキャッシュ
   if (isHtmlRequest(event.request)) {
     event.respondWith(
-      fetch(event.request).then(response => {
+      fetch(event.request, { cache: 'no-cache' }).then(response => {  // 毎回サーバーに更新を確認する
         if (response && response.status === 200 && response.type !== 'opaque') {
           const cloned = response.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, cloned));
         }
         return response;
       }).catch(() =>
-        caches.match(event.request).then(cached => cached || caches.match('./index.html'))
+        caches.match(event.request, { ignoreSearch: true }).then(cached => cached || caches.match('./index.html'))
       )
     );
     return;

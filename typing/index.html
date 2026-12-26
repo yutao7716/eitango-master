@@ -54,10 +54,20 @@
   .opts select{font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line)}
   .note{font-size:13px;color:var(--sub);line-height:1.7;margin-top:14px}
 
+  rt{font-size:.5em}
+  .setting{margin-bottom:14px;border:2px solid var(--line);border-radius:14px;padding:0 16px}
+  .setting summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:var(--accent);list-style:none}
+  .setting summary::-webkit-details-marker{display:none}
+  .setting summary::after{content:"▼";margin-left:auto;font-size:12px}
+  .setting[open] summary::after{content:"▲"}
+  .opts label{min-height:44px}
+  .opts input{width:22px;height:22px}
+  .opts select{min-height:44px;max-width:100%}
+
   /* play */
   .play{position:relative;min-height:520px;display:flex;flex-direction:column}
   .topbar{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub)}
-  .topbar .x{border:none;background:none;font-size:22px;color:var(--sub);line-height:1}
+  .topbar .x{min-width:44px;min-height:44px;border:none;background:none;font-size:22px;color:var(--sub);line-height:1}
   .progress{height:6px;background:var(--line);border-radius:3px;margin:10px 0 0;overflow:hidden}
   .progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
   .phase{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#e3f4f7;color:var(--accent)}
@@ -86,13 +96,13 @@
   .meta{display:flex;gap:18px;justify-content:center;font-size:13px;color:var(--sub);margin:4px 0 10px}
   .meta b{color:var(--ink);font-variant-numeric:tabular-nums}
   .ime{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:#fff4e5;color:#a05a00;border:1px solid #f5c98a;border-radius:10px;padding:8px 14px;font-size:14px}
-  .finger{text-align:center;font-size:14px;color:var(--sub);min-height:1.4em;margin-bottom:6px}
+  .finger{text-align:center;font-size:14px;color:var(--sub);min-height:2.2em;line-height:2.2;margin-bottom:2px}
   .finger b{color:var(--ink)}
 
   /* keyboard */
-  .kb{display:flex;flex-direction:column;gap:5px;align-items:center;user-select:none}
-  .row{display:flex;gap:5px}
-  .k{width:44px;height:42px;border-radius:7px;display:grid;place-items:center;font-size:14px;font-family:Arial,sans-serif;color:#4a5560;border:1px solid rgba(0,0,0,.06);position:relative}
+  .kb{container-type:inline-size;display:flex;flex-direction:column;gap:5px;align-items:center;user-select:none}
+  .row{display:flex;gap:min(5px,.7cqw)}
+  .k{width:min(44px,6.2cqw);height:42px;border-radius:7px;display:grid;place-items:center;font-size:14px;font-family:Arial,sans-serif;color:#4a5560;border:1px solid rgba(0,0,0,.06);position:relative}
   .k.home::after{content:"";position:absolute;bottom:6px;width:10px;height:2px;background:#6a7680;border-radius:1px}
   .k.next{outline:3px solid var(--accent2);outline-offset:1px;color:#000;font-weight:700;transform:translateY(-2px)}
   .k{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none}
@@ -106,7 +116,7 @@
   .kb.plain .k.next{background:#ffe2d1}
   .finger .wrong{color:var(--ng);font-weight:800;font-size:17px;margin-right:10px}
   .k.space{width:290px}
-  .k.shift{width:98px;font-size:12px}
+  .k.shift{width:min(98px,13.6cqw);font-size:12px}
   .lp{background:var(--f-lp)}.lr{background:var(--f-lr)}.lm{background:var(--f-lm)}.li{background:var(--f-li)}
   .ri{background:var(--f-ri)}.rm{background:var(--f-rm)}.rr{background:var(--f-rr)}.rp{background:var(--f-rp)}.th{background:var(--f-th)}
 
@@ -141,7 +151,7 @@
   .myedit textarea:focus{outline:none;border-color:var(--accent)}
   .newbest{display:inline-block;background:var(--accent2);color:#fff;font-weight:800;border-radius:999px;padding:2px 12px;font-size:13px;margin-left:8px}
   .memo{background:#f5f9fb;border-radius:14px;padding:12px 16px;margin-bottom:12px;font-size:15px}
-  @media (max-width:700px){.en{font-size:40px}.en.sentence{font-size:26px}.k{width:28px;height:34px;font-size:11px}.k.space{width:170px}.k.shift{width:60px}.stats{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:700px){.en{font-size:40px}.en.sentence{font-size:26px}.row{gap:.75cqw}.k{width:7.5cqw;height:44px;font-size:14px}.k.space{width:48cqw}.k.shift{width:7.5cqw;font-size:8px}.k.extra{width:14cqw}.stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -153,9 +163,9 @@
 
   <!-- MENU -->
   <section id="menu" class="card">
-    <div class="warnbox hidden" id="touchWarn">画面のキーをタッチして打てます。外付けキーボードをつなぐと、指づかいの練習もできます。</div>
+    <div class="warnbox hidden" id="touchWarn"><ruby>画面<rt>がめん</rt></ruby>のキーをタッチして<ruby>打<rt>う</rt></ruby>てます。外付けキーボードをつなぐと、指づかいの練習もできます。</div>
     <div class="glabel" id="gLabel"></div>
-    <div class="steps" id="steps"></div>
+    <details class="setting"><summary>⚙️ 練習のしかたをえらぶ</summary>
     <div class="opts">
       <label>練習のしかた
         <select id="optMode">
@@ -181,6 +191,8 @@
       <b>かくし打ち</b>：つづりはかくれています。音と意味をたよりに打ちます。まちがえると次の文字がオレンジで出ます。<br>
       キーボードの <kbd>F</kbd> と <kbd>J</kbd> の出っぱりに人差し指をおく「ホームポジション」から始めましょう。入力は<b>英数（半角）モード</b>で。
     </p>
+    </details>
+    <div class="steps" id="steps"></div>
   </section>
 
   <!-- PLAY -->
@@ -223,7 +235,7 @@
     <div class="memo hidden" id="rMemo"></div>
     <div class="stats">
       <div class="stat"><div class="v" id="rTime">0</div><div class="l">かかった時間（秒）</div></div>
-      <div class="stat"><div class="v" id="rKpm">0</div><div class="l">1分あたりの打けん数</div></div>
+      <div class="stat"><div class="v" id="rKpm">0</div><div class="l">1<ruby>分<rt>ぷん</rt></ruby>あたりの<ruby>打<rt>だ</rt></ruby>けん<ruby>数<rt>すう</rt></ruby></div></div>
       <div class="stat"><div class="v" id="rAcc">0</div><div class="l">正確さ（%）</div></div>
       <div class="stat"><div class="v" id="rMiss">0</div><div class="l">ミスタイプ</div></div>
     </div>
@@ -257,13 +269,22 @@ function buildSteps(items, phrase){
 }
 function setWords(d){
   const key = d.key || "x";
-  if(key===CUR.key && d.items.length===CUR.count) return;      // 同じ内容なら何もしない
   const items = d.items.filter(w=>w && /^[\x20-\x7e]+$/.test(w[0]));
+  if(key===CUR.key && d.items.length===CUR.count){ updateMeanings(items); return; }  // 同じ級なら意味だけ入れかえる
   LEVELS = [{ id:key, name:d.label||"", steps:buildSteps(items, !!d.phrase) }];
   CUR = { key, label:d.label||"", count:d.items.length, n:items.length };
   curLevel = 0;
   if(typeof S!=="undefined" && S){ clearInterval(S.timer); window.speechSynthesis?.cancel(); S=null; }
   show("menu"); renderMenu();
+}
+// かんたん訳の ON/OFF を、練習のとちゅうでも反映する
+function updateMeanings(items){
+  LEVELS[0].steps.forEach((s,i)=>s.words.forEach((w,j)=>{ w[1] = items[i*10+j][1]; }));
+  if(!S || $("play").classList.contains("hidden")) return;
+  const ja = new Map(S.step.words.map(w=>[w[0],w[1]]));
+  S.queue.forEach(q=>{ q.ja = ja.get(q.en) ?? q.ja; });
+  const w = S.queue[S.idx];
+  if(w && w.phase!=="listen") $("ja").innerHTML = rubyHTML(w.ja);
 }
 // 親画面から単語を受け取る
 addEventListener("message", e=>{
@@ -497,6 +518,7 @@ function buildKb(){
 
 /* ===== 画面タッチで入力 ===== */
 const TOUCH = navigator.maxTouchPoints > 0;
+const ENTER = TOUCH ? "" : "（Enter）";
 let shiftOn = false;
 function setShift(on){
   shiftOn = on;
@@ -714,7 +736,7 @@ function finish(){
   $("rRank").textContent = rank;
   renderNextRank(score,kpm,acc,rank);
   $("btnTest").classList.toggle("hidden", S.test || !!S.step.drill);
-  $("btnRetry").textContent = S.test ? "もう一度テスト（Enter）" : "もう一度（Enter）";
+  $("btnRetry").textContent = S.test ? "もう一度テスト"+ENTER : "もう一度"+ENTER;
   $("rLadder").classList.toggle("hidden", S.test);
   $("rNext").classList.toggle("hidden", S.test);
   $("rRank").nextElementSibling.textContent = S.test ? "正解" : "ランク";
@@ -779,6 +801,16 @@ buildKb();
 if(TOUCH) $("optKbLabel").textContent = "指の案内（次のキーを光らせる）";
 renderMenu();
 if(parent!==window){ document.body.classList.add("embed"); parent.postMessage({type:"typing-ready"},"*"); } else loadStandalone();
+
+/* ===== 漢字のふりがな（親アプリのルビ機能を使う） ===== */
+(function(){
+  let ruby = null; try{ ruby = parent!==window ? ()=>parent.autoRuby : null; }catch(e){}
+  if(!ruby) return;
+  const KJ = /[\u4e00-\u9fff]/;
+  const add = n=>{ try{ if(KJ.test(n.textContent)) ruby()?.(n); }catch(e){} };
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(add))).observe(document.body,{childList:true,subtree:true});
+  (function first(n){ let ok=false; try{ ok=!!ruby(); }catch(e){} if(ok) add(document.body); else if(n) setTimeout(()=>first(n-1),200); })(50);
+})();
 
 /* ===== 練習・けっか画面を画面サイズに合わせて収める ===== */
 (function(){
