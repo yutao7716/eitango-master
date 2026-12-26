@@ -152,7 +152,8 @@
       cursor: pointer; border: 3px solid #e8eaed; background: #fff;
       text-align: center; transition: background .2s, color .2s; line-height: 1.5; font-family: inherit;
     }
-    .qc:hover { border-color: var(--primary-light); background: #eef0fa; }
+    /* タッチ画面ではタップ後も hover が残り、次の問題に枠が出たままになるので、マウスのときだけ */
+    @media (hover:hover) and (pointer:fine) { .qc:not(:disabled):hover { border-color: var(--primary-light); background: #eef0fa; } }
     .qc.correct { border-color: var(--accent2)!important; background: #e9f5f0!important; color: #3f9a86!important; }
     .qc.wrong   { border-color: #e08583!important; background: #fbefee!important; color: #e08583!important; }
     .qc.reveal  { border-color: var(--accent2)!important; background: #e9f5f0!important; color: #3f9a86!important; }
@@ -205,7 +206,7 @@
       text-align: center; cursor: pointer; box-shadow: var(--shadow);
       transition: transform .2s; border: 3px solid transparent;
     }
-    .menu-card:hover { transform: translateY(-3px); }
+    @media (hover:hover) and (pointer:fine) { .menu-card:hover { transform: translateY(-3px); } }
     .menu-card:active { transform: scale(.95); }
     .menu-card.mc-fc   { border-color: var(--primary-light); }
     .menu-card.mc-quiz { border-color: var(--secondary); }
@@ -262,7 +263,7 @@
       background: #fff; border-radius: 20px; padding: 18px 8px; text-align: center;
       cursor: pointer; border: 3px solid transparent; box-shadow: var(--shadow); transition: all .2s;
     }
-    .char-card:hover  { transform: translateY(-4px); border-color: var(--primary-light); }
+    @media (hover:hover) and (pointer:fine) { .char-card:hover  { transform: translateY(-4px); border-color: var(--primary-light); } }
     .char-card.picked { border-color: var(--primary); background: #eef0fa; }
     .char-card:active { transform: scale(.92); }
     .char-card-em   { font-size: 46px; margin-bottom: 6px; display: block; }
@@ -1659,18 +1660,17 @@ function homeUpdate() {
   $('h-total').textContent  = total;
   $('h-streak').textContent = S.streak;
   $('h-prog').style.width   = pct+'%';
-  const rem = 10-(lc%10);
   const gi = goalInfo();
   if (lc>=total) {
     $('h-goal').textContent = '全部おぼえた！🎉';
     $('h-goal-sub').textContent = '';
-  } else if (gi) {
-    $('h-goal').textContent = gi.done>=gi.target ? `きょうの目標 ${gi.target}語 たっせい！🎉` : `あと ${gi.target-gi.done} 語おぼえよう！`;
-    $('h-goal-sub').textContent = gi.overdue ? '⚠️ 目標日をすぎています（「きろく」で目標日を設定しなおせます）'
-      : `${gi.m}月${gi.d}日までに全部おぼえる ／ のこり ${gi.remaining}語・${gi.dl}日`;
   } else {
-    $('h-goal').textContent = `あと ${rem} 語おぼえよう！`;
-    $('h-goal-sub').textContent = '';
+    const t = gi || dayGoalInfo();
+    $('h-goal').textContent = t.done>=t.target ? `たっせい！🎉 きょう ${t.done}語 おぼえた` : `${t.done} / ${t.target}語（あと ${t.target-t.done}語）`;
+    const how = 'はじめて覚えた単語を数えるよ';
+    $('h-goal-sub').textContent = !gi ? how
+      : gi.overdue ? '⚠️ 目標日をすぎています（「きろく」で目標日を設定しなおせます）'
+      : `${how} ／ ${gi.m}月${gi.d}日までに全部（のこり ${gi.remaining}語・${gi.dl}日）`;
   }
   renderStreakCal();
   // SRS due notice
@@ -1731,8 +1731,12 @@ function fcRender() {
   $('fc-counter').textContent = `${S.fc.idx+1} / ${S.fc.deck.length}`;
   $('fc-prog').style.width = `${(S.fc.idx/S.fc.deck.length)*100}%`;
   $('fc-stars').textContent= S.fc.sessionStars;
+  // 次のカードは、裏返しのアニメーションなしで表にもどす（戻る途中に次の意味が見えないように）
   const card = $('fc-card');
+  card.style.transition = 'none';
   card.classList.remove('flipped');
+  void card.offsetWidth;
+  card.style.transition = '';
   S.fc.flipped = false;
   if (getSettings().autoSpeak) speakWord();
 }
@@ -1788,6 +1792,8 @@ function qStart() {
 function qRender() {
   const q = S.q.qs[S.q.idx];
   S.q.answered = false;
+  if (qAutoTimer) { clearInterval(qAutoTimer); qAutoTimer = null; }
+  if (document.activeElement) document.activeElement.blur();
   $('q-num').textContent   = S.q.idx+1;
   $('q-prog').style.width  = `${((S.q.idx)/10)*100}%`;
   $('q-stars').textContent = S.q.sessionStars;
@@ -2438,6 +2444,15 @@ function goalDaysLeft(deadline) {            // きょうを含む残り日数�
   const t = new Date(); t.setHours(0,0,0,0);
   const dl = new Date(y, m-1, d);
   return Math.max(1, Math.round((dl - t) / 86400000) + 1);
+}
+// 目標日がないときは「1日10語」
+function dayGoalInfo() {
+  const key = getModePrefix() + '-daygoal', lc = S.learned.size, today = ymd();
+  let g = null; try { g = JSON.parse(localStorage.getItem(key)); } catch(e) {}
+  if (!g || g.day !== today || typeof g.base !== 'number' || lc < g.base) {
+    g = { day: today, base: lc }; localStorage.setItem(key, JSON.stringify(g));
+  }
+  return { target: 10, done: lc - g.base };
 }
 function goalInfo() {
   const g = getGoal();

@@ -39,7 +39,12 @@
   .levels button.on{border-color:var(--accent);background:var(--accent);color:#fff}
   .steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
   .step{border:2px solid var(--line);border-radius:14px;padding:14px;background:#fff;text-align:left;transition:.15s}
-  .step:hover{border-color:var(--accent);transform:translateY(-2px)}
+  @media (hover:hover) and (pointer:fine) { .step:hover{border-color:var(--accent);transform:translateY(-2px)} }
+  .stepwrap{position:relative;display:flex}
+  .stepwrap .step{flex:1;min-width:0}
+  .prt{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#f5f9fb;color:var(--accent);display:grid;place-items:center;padding:0;touch-action:manipulation}
+  .prt svg{width:24px;height:24px}
+  .prt:active{transform:scale(.93)}
   .step .no{font-size:12px;color:var(--accent);font-weight:700}
   .step .ttl{font-weight:700;margin:4px 0 6px}
   .step .ex{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -90,6 +95,16 @@
   .k{width:44px;height:42px;border-radius:7px;display:grid;place-items:center;font-size:14px;font-family:Arial,sans-serif;color:#4a5560;border:1px solid rgba(0,0,0,.06);position:relative}
   .k.home::after{content:"";position:absolute;bottom:6px;width:10px;height:2px;background:#6a7680;border-radius:1px}
   .k.next{outline:3px solid var(--accent2);outline-offset:1px;color:#000;font-weight:700;transform:translateY(-2px)}
+  .k{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none}
+  .k.press{filter:brightness(.85);transform:scale(.94)}
+  .kb{-webkit-user-select:none;touch-action:manipulation}
+  .row.last{position:relative}
+  .k.extra{position:absolute;left:calc(100% + 8px);width:64px;font-size:18px;background:var(--f-th)}
+  .k.extra.off{visibility:hidden}
+  .kb.plain .k{background:#f1f3f5}
+  .kb.plain .k.home::after{display:none}
+  .kb.plain .k.next{background:#ffe2d1}
+  .finger .wrong{color:var(--ng);font-weight:800;font-size:17px;margin-right:10px}
   .k.space{width:290px}
   .k.shift{width:98px;font-size:12px}
   .lp{background:var(--f-lp)}.lr{background:var(--f-lr)}.lm{background:var(--f-lm)}.li{background:var(--f-li)}
@@ -138,7 +153,7 @@
 
   <!-- MENU -->
   <section id="menu" class="card">
-    <div class="warnbox hidden" id="touchWarn">この練習はキーボードで打ちます。パソコンか、タブレットに外付けキーボードをつないで使ってください。</div>
+    <div class="warnbox hidden" id="touchWarn">画面のキーをタッチして打てます。外付けキーボードをつなぐと、指づかいの練習もできます。</div>
     <div class="glabel" id="gLabel"></div>
     <div class="steps" id="steps"></div>
     <div class="opts">
@@ -151,7 +166,7 @@
         </select>
       </label>
       <label><input type="checkbox" id="optVoice" checked> 英語の音声</label>
-      <label><input type="checkbox" id="optKb" checked> キーボードと指の案内</label>
+      <label><input type="checkbox" id="optKb" checked> <span id="optKbLabel">キーボードと指の案内</span></label>
       <label><input type="checkbox" id="optCase" checked> 大文字・小文字を区別しない</label>
       <label><input type="checkbox" id="optShuffle"> 出題順をシャッフル</label>
       <label>キーボード
@@ -217,6 +232,7 @@
       <div class="misslist" id="rMissList"></div>
     </div>
     <div class="btns">
+      <button class="btn" id="btnTest">📝 テストを受ける</button>
       <button class="btn" id="btnRetry">もう一度（Enter）</button>
       <button class="btn warn" id="btnMissOnly">ミスした単語だけ練習</button>
       <button class="btn sub" id="btnNext">次のステップへ</button>
@@ -325,11 +341,91 @@ function renderSteps(){
     b.className = "step";
     b.innerHTML = `<div class="no">STEP ${i+1}</div><div class="ttl"></div><div class="ex"></div>
       <div class="best">${best?`ベスト ${best.rank}ランク・${best.time.toFixed(1)}秒・${best.acc}%`:""}</div>`;
+    const t = store.get(testKey(curLevel,i), null);
+    if(t) b.querySelector(".best").textContent += `　📝テスト ${t.ok}/${t.total}`;
     b.querySelector(".ttl").textContent = s.title;
     b.querySelector(".ex").textContent = s.words.map(w=>w[0]).join(" / ");
     b.onclick = ()=>startStep(curLevel,i);
-    st.appendChild(b);
+    const pr = document.createElement("button");
+    pr.className = "prt"; pr.title = "確認テストを印刷";
+    pr.setAttribute("aria-label", `STEP ${i+1} の確認テストを印刷`);
+    pr.innerHTML = PRINT_ICON;
+    pr.onclick = ()=>printStep(curLevel,i);
+    const wrap = document.createElement("div"); wrap.className = "stepwrap";
+    wrap.append(b, pr);
+    st.appendChild(wrap);
   });
+}
+/* ===== 確認テストの印刷（表: テスト／裏: 練習ノート） =====
+   プリンタの選択や部数・両面などは、端末の標準の印刷画面で設定します。
+   アプリ内（iframe）で開いているときは、iPad で画面全体が印刷されないように親ページに用紙を作ります。 */
+const PRINT_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3zm-3 11H8v-5h8v5zm3-7a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm-1-9H6v4h12V3z"/></svg>';
+const PRINT_CSS = `
+@media screen{ #printSheet{display:none !important} }
+@media print{
+  @page{ size:A4 portrait; margin:10mm }
+  html,body{margin:0 !important;padding:0 !important;height:auto !important;min-height:0 !important;overflow:visible !important;background:#fff !important;zoom:1 !important;display:block !important}
+  body>*:not(#printSheet){display:none !important}
+  #printSheet{display:block !important;color:#111;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printSheet *{box-sizing:border-box;margin:0;padding:0}
+  #printSheet rt{font-size:.5em;font-weight:normal}
+  #printSheet .pg{height:258mm;overflow:hidden;display:flex;flex-direction:column;break-after:page;page-break-after:always}
+  #printSheet .pg:last-child{break-after:auto;page-break-after:auto}
+  #printSheet .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;line-height:1.9}
+  #printSheet h1{font-size:17pt}
+  #printSheet .name{font-size:11pt;white-space:nowrap;border-bottom:1.2px solid #111;min-width:72mm}
+  #printSheet .lead{display:flex;justify-content:space-between;align-items:flex-end;font-size:10.5pt;line-height:2;margin-top:2mm}
+  #printSheet .score{font-size:12pt;white-space:nowrap}
+  #printSheet .lead2{font-size:9pt;color:#555}
+  #printSheet .qs{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,1fr);column-gap:10mm;margin-top:4mm}
+  #printSheet .q{display:flex;flex-direction:column;justify-content:space-between;padding:2mm 0 5mm;min-height:0}
+  #printSheet .qt{display:flex;gap:3mm;font-size:12pt;line-height:1.9}
+  #printSheet .qn{font-size:10pt;min-width:8mm}
+  #printSheet .rule{height:15mm;display:flex;flex-direction:column;justify-content:space-between}
+  #printSheet .rule i{display:block;height:0;border-top:1px solid #b5b5b5}
+  #printSheet .rule i:nth-child(2){border-top:1px dashed #c4c4c4}
+  #printSheet .rule i:nth-child(3){border-top:1.6px solid #444}
+  #printSheet .rule i:nth-child(4){border-top:1px solid #d6d6d6}
+  #printSheet .note{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(9,1fr);margin-top:4mm;border-top:1.2px solid #888;border-left:1.2px solid #888}
+  #printSheet .note.two{grid-template-columns:repeat(2,1fr)}
+  #printSheet .cell{border-right:1.2px solid #888;border-bottom:1.2px solid #888;padding:0 2mm;display:flex;flex-direction:column;justify-content:center}
+  #printSheet .cell .rule{height:14mm}
+}`;
+function buildSheet(li,si){
+  const step = LEVELS[li].steps[si];
+  const esc = s => String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  const rule = '<div class="rule"><i></i><i></i><i></i><i></i></div>';
+  const head = t => `<div class="hd"><h1>${t}</h1><div class="name">　<ruby>月<rt>がつ</rt></ruby>　　<ruby>日<rt>にち</rt></ruby>　<ruby>名前<rt>なまえ</rt></ruby></div></div>`;
+  const sub = `${esc(LEVELS[li].name)}　STEP ${si+1}（${esc(step.title)}）`;
+  const n = step.words.length;
+  const qs = step.words.map((w,i)=>`<div class="q"><div class="qt"><span class="qn">(${i+1})</span><span>${rubyHTML(w[1])}</span></div>${rule}</div>`).join("");
+  const two = step.sentence;
+  return `<div class="pg">${head("① <ruby>確認<rt>かくにん</rt></ruby>テスト")}
+      <div class="lead"><div><ruby>意味<rt>いみ</rt></ruby>をみて、<ruby>英語<rt>えいご</rt></ruby>をかこう。わからないときは、あとにしてOK。<div class="lead2">${sub}</div></div>
+      <div class="score"><ruby>点数<rt>てんすう</rt></ruby>　　　／${n}</div></div>
+      <div class="qs">${qs}</div></div>
+    <div class="pg">${head("② れんしゅうノート")}
+      <div class="lead"><div>まちがえた　たんごや、おぼえにくい　たんごを、すきなだけ　かいて　れんしゅうしよう。<div class="lead2">${sub}</div></div></div>
+      <div class="note${two?" two":""}">${('<div class="cell">'+rule+'</div>').repeat(two?18:36)}</div></div>`;
+}
+function printStep(li,si){
+  let win = window;
+  try{ if(parent!==window && parent.document.body) win = parent; }catch(e){}
+  const doc = win.document;
+  doc.getElementById("printSheet")?.remove();
+  doc.getElementById("printStyle")?.remove();
+  const style = doc.createElement("style"); style.id = "printStyle"; style.textContent = PRINT_CSS;
+  doc.head.appendChild(style);
+  const sheet = doc.createElement("div"); sheet.id = "printSheet";
+  sheet.innerHTML = buildSheet(li,si);
+  doc.body.appendChild(sheet);
+  win.autoRuby?.(sheet); // 親アプリの漢字ルビを、印刷する前に付ける
+  win.focus();
+  win.print();
+}
+
+function testKey(li,si){
+  return `test:${LEVELS[li].id}:${si}`;
 }
 function bestKey(li,si){
   return `best:${LEVELS[li].id}:${si}`;
@@ -386,10 +482,45 @@ function buildKb(){
     });
     kb.appendChild(r);
   });
+  // 画面のキーにない記号（~ ( ) - など）が必要なときだけ出すキー
+  const last = kb.lastElementChild; last.classList.add("last");
+  const x = document.createElement("div"); x.className = "k extra off"; last.appendChild(x);
 }
+
+/* ===== 画面タッチで入力 ===== */
+const TOUCH = navigator.maxTouchPoints > 0;
+let shiftOn = false;
+function setShift(on){
+  shiftOn = on;
+  document.querySelectorAll(".k.shift").forEach(e=>e.classList.toggle("press", on));
+}
+// 画面のキーを押したときに入る文字
+function keyChar(k){ return k==="'" && $("optLayout").value==="jis" ? ":" : k; }
+function updateExtraKey(ch){
+  const x = document.querySelector(".k.extra"); if(!x) return;
+  const onScreen = ch==null || KB_ROWS.flat().some(([k])=>!k.startsWith("shift") && keyChar(k)===ch.toLowerCase());
+  x.classList.toggle("off", onScreen);
+  x.dataset.k = onScreen ? "" : ch;
+  x.textContent = onScreen ? "" : ch;
+}
+$("kb").addEventListener("pointerdown", e=>{
+  const key = e.target.closest(".k");
+  if(!key || (e.pointerType==="mouse" && e.button!==0)) return;
+  e.preventDefault();
+  const k = key.dataset.k;
+  if(!k) return;
+  if(k.startsWith("shift")){ setShift(!shiftOn); return; }
+  key.classList.add("press"); setTimeout(()=>key.classList.remove("press"), 100);
+  const ch = key.classList.contains("extra") ? k : keyChar(k);
+  typeChar(shiftOn ? ch.toUpperCase() : ch);
+  setShift(false);
+});
 function highlightKey(ch){
   document.querySelectorAll(".k.next").forEach(e=>e.classList.remove("next"));
-  if(!$("optKb").checked || ch==null){ $("finger").innerHTML=""; return; }
+  updateExtraKey(ch);
+  // テスト中は、まちがえたときだけ案内を出す
+  const show = S && S.test ? S.reveal : $("optKb").checked;
+  if(!show || ch==null){ $("finger").innerHTML=""; return; }
   const jis = $("optLayout").value==="jis";
   const sp = (jis?JIS_SPECIAL:US_SPECIAL)[ch];
   let base = ch, needShift = false, f, label;
@@ -402,13 +533,15 @@ function highlightKey(ch){
   }
   const el = document.querySelector(`.k[data-k="${CSS.escape(base)}"]`);
   if(el) el.classList.add("next");
+  const extra = document.querySelector(".k.extra:not(.off)");
+  if(extra) extra.classList.add("next");
   let txt = f ? `<b>${FINGER_NAME[f]}</b> で「${label}」` : "";
   if(needShift){
     const right = f && f[0]==="l";
     document.querySelector(`.k[data-k="${right?"shiftR":"shift"}"]`)?.classList.add("next");
     txt += `　＋　<b>${right?"右手":"左手"} 小指</b> で Shift`;
   }
-  $("finger").innerHTML = txt;
+  $("finger").innerHTML = (S && S.test ? '<span class="wrong">まちがっているよ！</span>' : "") + txt;
 }
 function relabelKb(){
   const k = document.querySelector('.k[data-k="\'"]');
@@ -416,32 +549,33 @@ function relabelKb(){
 }
 
 /* ===== 練習 ===== */
-function startStep(li, si, onlyWords){
+function startStep(li, si, onlyWords, test){
   const step = LEVELS[li].steps[si];
   const mode = $("optMode").value;
   let words = (onlyWords || step.words).map(w=>({en:w[0], ja:w[1]}));
-  if($("optShuffle").checked) words = shuffle(words.slice());
-  const phases = step.drill ? ["trace"] : mode==="both" ? ["trace","hide"] : [mode];
+  if(test || $("optShuffle").checked) words = shuffle(words.slice());
+  const phases = test ? ["test"] : step.drill ? ["trace"] : mode==="both" ? ["trace","hide"] : [mode];
   const queue = [];
   // かくし打ちは順番を変えて、直前の記憶にたよらず思い出す練習にする
   phases.forEach((p,pi)=>(pi>0 ? shuffle(words.slice()) : words).forEach(w=>queue.push({...w, phase:p})));
   S = { li, si, step, queue, idx:0, pos:0, started:false, t0:0, typed:0, miss:0, paused:0, pauseAt:0,
         missWords:new Set(), wordMiss:0, hintPos:-1, onlyWords:!!onlyWords, onlyArr:onlyWords||null, timer:null, busy:false,
-        hideTotal:0, hideClean:0 };
+        hideTotal:0, hideClean:0, test:!!test, reveal:false };
   show("play");
   $("pStep").textContent = `STEP ${si+1}　${step.title}${onlyWords?"（ミスした単語）":""}`;
-  $("kb").classList.toggle("hidden", !$("optKb").checked);
-  $("finger").classList.toggle("hidden", !$("optKb").checked);
+  setShift(false);
+  $("finger").classList.toggle("hidden", !test && !$("optKb").checked);
+  $("kb").classList.toggle("plain", !!test);
   $("startHint").classList.remove("hidden");
   $("mTime").textContent="0.0"; $("mMiss").textContent="0"; $("mAcc").textContent="100";
   loadWord();
 }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a }
 
-const PHASE_LABEL = {trace:"なぞり打ち", hide:"かくし打ち", listen:"聞いて打つ"};
+const PHASE_LABEL = {trace:"なぞり打ち", hide:"かくし打ち", listen:"聞いて打つ", test:"📝 テスト"};
 function loadWord(){
   const w = S.queue[S.idx];
-  S.pos = 0; S.wordMiss = 0; S.hintPos = -1; S.busy = false;
+  S.pos = 0; S.wordMiss = 0; S.hintPos = -1; S.busy = false; S.reveal = false;
   if(S.pauseAt){ S.paused += performance.now()-S.pauseAt; S.pauseAt = 0; }
   $("pPhase").textContent = PHASE_LABEL[w.phase];
   $("pCount").textContent = `${S.idx+1} / ${S.queue.length}`;
@@ -467,6 +601,8 @@ function paint(){
     if(i < S.pos || i === S.hintPos){ s.classList.remove("hide"); }
     s.classList.toggle("hint", i === S.hintPos && i >= S.pos);
   });
+  // タッチ端末はキーを常に出す。それ以外のテスト中は、まちがえたときだけ出す
+  $("kb").classList.toggle("hidden", !TOUCH && !(S.test ? S.reveal : $("optKb").checked));
   highlightKey(w.en[S.pos]);
 }
 function matchChar(input, target){
@@ -487,6 +623,11 @@ function onKey(e){
   if(e.ctrlKey || e.metaKey || e.altKey) return;
   if(e.key.length !== 1) return;
   e.preventDefault();
+  typeChar(e.key);
+}
+// 1文字ぶんの入力（外付けキーボード・画面タッチ共通）
+function typeChar(ch){
+  if(!S || $("play").classList.contains("hidden")) return;
   $("imeWarn").classList.add("hidden");
   if(S.busy) return;
   const w = S.queue[S.idx];
@@ -496,13 +637,14 @@ function onKey(e){
     $("startHint").classList.add("hidden");
     S.timer = setInterval(()=>{ $("mTime").textContent = elapsed().toFixed(1); }, 100);
   }
-  if(matchChar(e.key, target)){
-    S.typed++; S.pos++;
+  if(matchChar(ch, target)){
+    S.typed++; S.pos++; S.reveal = false;
     if(S.pos >= w.en.length){ paint(); wordDone(); return; }
     paint();
   } else {
     S.miss++; S.wordMiss++; S.missWords.add(w.en);
     if(w.phase!=="trace") S.hintPos = S.pos; // かくし打ちではミスしたら次の文字を見せる
+    if(S.test) S.reveal = true;
     paint();
     const en=$("en"); en.classList.remove("shake"); void en.offsetWidth; en.classList.add("shake");
     const fl=$("flash"); fl.classList.add("on"); setTimeout(()=>fl.classList.remove("on"),60);
@@ -563,6 +705,23 @@ function finish(){
   $("rMiss").textContent = S.miss;
   $("rRank").textContent = rank;
   renderNextRank(score,kpm,acc,rank);
+  $("btnTest").classList.toggle("hidden", S.test || !!S.step.drill);
+  $("btnRetry").textContent = S.test ? "もう一度テスト（Enter）" : "もう一度（Enter）";
+  $("rLadder").classList.toggle("hidden", S.test);
+  $("rNext").classList.toggle("hidden", S.test);
+  $("rRank").nextElementSibling.textContent = S.test ? "正解" : "ランク";
+  if(S.test){
+    $("rStep").textContent += "　テスト";
+    $("rRank").textContent = `${S.hideClean}/${S.hideTotal}`;
+    $("rMemo").classList.add("hidden");
+    $("rMsg").textContent = S.hideClean===S.hideTotal ? "満点！ ぜんぶ覚えられたね！🎉" : `${S.hideTotal}問中 ${S.hideClean}問を、まちがえずに打てました。`;
+    if(!S.onlyWords){
+      const key = testKey(S.li,S.si), prev = store.get(key,null);
+      if(!prev || S.hideClean > prev.ok) store.set(key, {ok:S.hideClean, total:S.hideTotal});
+    }
+    show("result");
+    return;
+  }
   $("rMsg").textContent = {"S+":"タイピング上級者！ かくし打ちや聞いて打つにも挑戦しよう。",S:"すばらしい！ 次のステップに進もう。",A:"よくできました！",B:"いい調子！ もう一度でAをねらおう。",C:"正確さを大切に、ゆっくりでOK。",D:"ホームポジションを意識して、もう一度やってみよう。"}[rank];
   const ml = $("rMissList"); ml.innerHTML="";
   [...S.missWords].forEach(w=>{ const s=document.createElement("span"); s.textContent=w; ml.appendChild(s); });
@@ -595,7 +754,8 @@ function show(id){ ["menu","play","result"].forEach(x=>$(x).classList.toggle("hi
 
 $("btnQuit").onclick = quit;
 $("btnSpeak").onclick = ()=>speak(S.queue[S.idx].en);
-$("btnRetry").onclick = ()=>startStep(S.li,S.si,S.onlyArr||undefined);
+$("btnRetry").onclick = ()=>startStep(S.li,S.si,S.onlyArr||undefined,S.test);
+$("btnTest").onclick = ()=>startStep(S.li,S.si,undefined,true);
 $("btnMissOnly").onclick = ()=>{
   const words = S.step.words.filter(w=>S.missWords.has(w[0]));
   startStep(S.li,S.si,words);
@@ -608,6 +768,7 @@ if(matchMedia("(hover:none) and (pointer:coarse)").matches) $("touchWarn").class
 // 以前の保存形式（レベル番号）からの移行
 if(typeof curLevel!=="number" || curLevel<0 || curLevel>=LEVELS.length) curLevel = 0;
 buildKb();
+if(TOUCH) $("optKbLabel").textContent = "指の案内（次のキーを光らせる）";
 renderMenu();
 if(parent!==window){ document.body.classList.add("embed"); parent.postMessage({type:"typing-ready"},"*"); } else loadStandalone();
 
