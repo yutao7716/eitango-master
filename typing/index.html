@@ -361,15 +361,10 @@ function renderSteps(){
    アプリ内（iframe）で開いているときは、iPad で画面全体が印刷されないように親ページに用紙を作ります。 */
 const PRINT_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3zm-3 11H8v-5h8v5zm3-7a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm-1-9H6v4h12V3z"/></svg>';
 const PRINT_CSS = `
-@media screen{ #printSheet{display:none !important} }
-@media print{
-  @page{ size:A4 portrait; margin:10mm }
-  html,body{margin:0 !important;padding:0 !important;height:auto !important;min-height:0 !important;overflow:visible !important;background:#fff !important;zoom:1 !important;display:block !important}
-  body>*:not(#printSheet){display:none !important}
-  #printSheet{display:block !important;color:#111;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printSheet{color:#111;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #printSheet *{box-sizing:border-box;margin:0;padding:0}
   #printSheet rt{font-size:.5em;font-weight:normal}
-  #printSheet .pg{height:258mm;overflow:hidden;display:flex;flex-direction:column;break-after:page;page-break-after:always}
+  #printSheet .pg{height:232mm;overflow:hidden;display:flex;flex-direction:column;break-after:page;page-break-after:always}
   #printSheet .pg:last-child{break-after:auto;page-break-after:auto}
   #printSheet .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;line-height:1.9}
   #printSheet h1{font-size:17pt}
@@ -390,6 +385,18 @@ const PRINT_CSS = `
   #printSheet .note.two{grid-template-columns:repeat(2,1fr)}
   #printSheet .cell{border-right:1.2px solid #888;border-bottom:1.2px solid #888;padding:0 2mm;display:flex;flex-direction:column;justify-content:center}
   #printSheet .cell .rule{height:14mm}
+  #printSheet{position:fixed;inset:0;z-index:99999;overflow:auto;-webkit-overflow-scrolling:touch;background:#6b7280}
+  #printSheet .bar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:10px 12px;background:#1f2a33;color:#fff;font-size:14px}
+  #printSheet .bar button{font:inherit;font-size:16px;font-weight:700;border:none;border-radius:10px;padding:12px 24px;cursor:pointer;background:#e6eef2;color:#1f2a33}
+  #printSheet .bar button.go{background:#2a9fb5;color:#fff}
+  #printSheet .pg{width:190mm;margin:48px auto;padding:0;background:#fff;box-shadow:0 0 0 8mm #fff}
+@media print{
+  @page{ size:A4 portrait; margin:10mm }
+  html,body{margin:0 !important;padding:0 !important;height:auto !important;min-height:0 !important;overflow:visible !important;background:#fff !important;zoom:1 !important;display:block !important}
+  body>*:not(#printSheet){display:none !important}
+  #printSheet{display:block !important;position:static;overflow:visible;background:#fff}
+  #printSheet .bar{display:none !important}
+  #printSheet .pg{width:100%;margin:0;box-shadow:none}
 }`;
 function buildSheet(li,si){
   const step = LEVELS[li].steps[si];
@@ -417,11 +424,12 @@ function printStep(li,si){
   const style = doc.createElement("style"); style.id = "printStyle"; style.textContent = PRINT_CSS;
   doc.head.appendChild(style);
   const sheet = doc.createElement("div"); sheet.id = "printSheet";
-  sheet.innerHTML = buildSheet(li,si);
+  // 「印刷する」は印刷するページ自身の onclick にする（別の画面から呼ぶと、自動印刷とみなされて警告が出る）
+  sheet.innerHTML = `<div class="bar"><span>印刷画面で「両面」と「白黒」を選んでください</span>
+      <button class="go" onclick="window.print()">印刷する</button>
+      <button onclick="document.getElementById('printSheet').remove()">とじる</button></div>` + buildSheet(li,si);
   doc.body.appendChild(sheet);
   win.autoRuby?.(sheet); // 親アプリの漢字ルビを、印刷する前に付ける
-  win.focus();
-  win.print();
 }
 
 function testKey(li,si){
