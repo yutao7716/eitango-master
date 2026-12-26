@@ -408,11 +408,11 @@ function buildSheet(li,si){
   const qs = step.words.map((w,i)=>`<div class="q"><div class="qt"><span class="qn">(${i+1})</span><span>${rubyHTML(w[1])}</span></div>${rule}</div>`).join("");
   const two = step.sentence;
   return `<div class="pg">${head("① <ruby>確認<rt>かくにん</rt></ruby>テスト")}
-      <div class="lead"><div><ruby>意味<rt>いみ</rt></ruby>をみて、<ruby>英語<rt>えいご</rt></ruby>をかこう。わからないときは、あとにしてOK。<div class="lead2">${sub}</div></div>
+      <div class="lead"><div><ruby>意味<rt>いみ</rt></ruby>をみて、<ruby>英語<rt>えいご</rt></ruby>をかこう。<div class="lead2">${sub}</div></div>
       <div class="score"><ruby>点数<rt>てんすう</rt></ruby>　　　／${n}</div></div>
       <div class="qs">${qs}</div></div>
-    <div class="pg">${head("② れんしゅうノート")}
-      <div class="lead"><div>まちがえた　たんごや、おぼえにくい　たんごを、すきなだけ　かいて　れんしゅうしよう。<div class="lead2">${sub}</div></div></div>
+    <div class="pg">${head("② <ruby>練習<rt>れんしゅう</rt></ruby>ノート")}
+      <div class="lead"><div>まちがえた<ruby>単語<rt>たんご</rt></ruby>や、<ruby>覚<rt>おぼ</rt></ruby>えにくい<ruby>単語<rt>たんご</rt></ruby>を、<ruby>好<rt>す</rt></ruby>きなだけ<ruby>書<rt>か</rt></ruby>いて<ruby>練習<rt>れんしゅう</rt></ruby>しよう。<div class="lead2">${sub}</div></div></div>
       <div class="note${two?" two":""}">${('<div class="cell">'+rule+'</div>').repeat(two?18:36)}</div></div>`;
 }
 function printStep(li,si){
