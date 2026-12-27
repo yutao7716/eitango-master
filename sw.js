@@ -1,5 +1,5 @@
 // えいたんごマスター Service Worker
-const CACHE_NAME = 'eitango-v18';
+const CACHE_NAME = 'eitango-v19';
 
 // キャッシュするリソース（初回インストール時）
 const PRECACHE_URLS = [
@@ -9,6 +9,7 @@ const PRECACHE_URLS = [
   './ruby-dict.js',
   './lock.js',
   './tantanjukugo/index.html',
+  './drill/grade-3.json?v=1',
 ];
 
 // 暗号化した単語データもまとめて保存（オフライン用）。取れなくてもインストールは続ける
@@ -26,7 +27,7 @@ async function cacheData(cache) {
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(PRECACHE_URLS).then(() => cacheData(cache));
+      return cache.addAll(PRECACHE_URLS.map(u => new Request(u, { cache: 'no-cache' }))).then(() => cacheData(cache));
     }).then(() => self.skipWaiting())
   );
 });

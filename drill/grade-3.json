@@ -1,0 +1,680 @@
+{
+ "grade": "3",
+ "sets": [
+  {
+   "name": "たんごのもんだい①",
+   "qs": [
+    {
+     "t": "w",
+     "id": 62,
+     "q": "I want to borrow some books, so I'm going to the ____ after school.",
+     "a": "library",
+     "c": [
+      "pool",
+      "station",
+      "restaurant"
+     ],
+     "ja": "{本|ほん}を{借|か}りたいので、{放課後|ほうかご}に{図書館|としょかん}へ{行|い}きます。",
+     "why": "borrow some books（{本|ほん}を{借|か}りる）が{手|て}がかり。"
+    },
+    {
+     "t": "w",
+     "id": 160,
+     "q": "Emma's picture was the best in the contest, so she won first ____.",
+     "a": "prize",
+     "c": [
+      "floor",
+      "weather",
+      "lesson"
+     ],
+     "ja": "エマの{絵|え}はコンテストでいちばんよかったので、1{等賞|とうしょう}をとりました。",
+     "why": "win first prize で「1{等賞|とうしょう}をとる」。"
+    },
+    {
+     "t": "w",
+     "id": 244,
+     "q": "My father's plane arrives at seven. We will meet him at the ____.",
+     "a": "airport",
+     "c": [
+      "museum",
+      "bakery",
+      "farm"
+     ],
+     "ja": "{父|ちち}の{飛行機|ひこうき}は7{時|じ}に{着|つ}きます。{私|わたし}たちは{空港|くうこう}で{父|ちち}をむかえます。",
+     "why": "plane（{飛行機|ひこうき}）が{着|つ}く{場所|ばしょ}だから「{空港|くうこう}」。"
+    },
+    {
+     "t": "w",
+     "id": 148,
+     "q": "The ____ was bad yesterday, so we couldn't play soccer outside.",
+     "a": "weather",
+     "c": [
+      "language",
+      "ticket",
+      "hobby"
+     ],
+     "ja": "{昨日|きのう}は{天気|てんき}が{悪|わる}かったので、{外|そと}でサッカーができませんでした。",
+     "why": "{外|そと}で{遊|あそ}べなかった{理由|りゆう}だから「{天気|てんき}」。"
+    },
+    {
+     "t": "w",
+     "id": 350,
+     "q": "This cake is delicious! Can you give me the ____? I want to make it at home.",
+     "a": "recipe",
+     "c": [
+      "season",
+      "stadium",
+      "health"
+     ],
+     "ja": "このケーキはとてもおいしいです！{作|つく}り{方|かた}を{教|おし}えてくれますか。{家|いえ}で{作|つく}りたいです。",
+     "why": "make it at home（{家|いえ}で{作|つく}る）が{手|て}がかり。"
+    },
+    {
+     "t": "w",
+     "id": 361,
+     "q": "I have a bad tooth, so I'm going to see the ____ today.",
+     "a": "dentist",
+     "c": [
+      "farmer",
+      "actor",
+      "waiter"
+     ],
+     "ja": "{虫歯|むしば}があるので、{今日|きょう}は{歯医者|はいしゃ}さんに{行|い}きます。",
+     "why": "tooth は「{歯|は}」。{歯|は}をみてくれる{人|ひと}は dentist。"
+    },
+    {
+     "t": "w",
+     "id": 221,
+     "q": "Ken couldn't buy lunch because he left his ____ at home. He had no money.",
+     "a": "wallet",
+     "c": [
+      "camera",
+      "uniform",
+      "dictionary"
+     ],
+     "ja": "ケンは{家|いえ}に{財布|さいふ}を{忘|わす}れたので、{昼食|ちゅうしょく}を{買|か}えませんでした。お{金|かね}がありませんでした。",
+     "why": "He had no money.（お{金|かね}がなかった）が{手|て}がかり。"
+    },
+    {
+     "t": "w",
+     "id": 442,
+     "q": "Students at my sister's school don't have to wear a ____. They can wear their own clothes.",
+     "a": "uniform",
+     "c": [
+      "machine",
+      "garden",
+      "passage"
+     ],
+     "ja": "{姉|あね}の{学校|がっこう}の{生徒|せいと}は、{制服|せいふく}を{着|き}なくてもいいです。{自分|じぶん}の{服|ふく}を{着|き}られます。",
+     "why": "wear（{着|き}る）ものだから「{制服|せいふく}」。"
+    },
+    {
+     "t": "w",
+     "id": 432,
+     "q": "Maria can speak three ____: Spanish, English, and Japanese.",
+     "a": "languages",
+     "c": [
+      "vegetables",
+      "stations",
+      "prizes"
+     ],
+     "ja": "マリアは3つの{言語|げんご}を{話|はな}せます。スペイン{語|ご}と{英語|えいご}と{日本語|にほんご}です。",
+     "why": "speak（{話|はな}す）ものだから「{言語|げんご}」。"
+    },
+    {
+     "t": "w",
+     "id": 341,
+     "q": "My grandfather's ____ is taking pictures of birds. He enjoys it every weekend.",
+     "a": "hobby",
+     "c": [
+      "accident",
+      "price",
+      "kitchen"
+     ],
+     "ja": "{祖父|そふ}の{趣味|しゅみ}は{鳥|とり}の{写真|しゃしん}をとることです。{毎週末|まいしゅうまつ}、{楽|たの}しんでいます。",
+     "why": "{毎週|まいしゅう}{楽|たの}しんでいること＝「{趣味|しゅみ}」。"
+    }
+   ]
+  },
+  {
+   "name": "たんごのもんだい②",
+   "qs": [
+    {
+     "t": "w",
+     "id": 113,
+     "q": "My pencil broke, so I ____ one from Yuki.",
+     "a": "borrowed",
+     "c": [
+      "lent",
+      "sold",
+      "caught"
+     ],
+     "ja": "えんぴつが{折|お}れたので、ユキに1{本|ぽん}{借|か}りました。",
+     "why": "borrow A from B で「BからAを{借|か}りる」。lend は「{貸|か}す」。"
+    },
+    {
+     "t": "w",
+     "id": 101,
+     "q": "Don't ____ your lunch box, Tom. It's on the kitchen table.",
+     "a": "forget",
+     "c": [
+      "hear",
+      "build",
+      "win"
+     ],
+     "ja": "トム、お{弁当|べんとう}を{忘|わす}れないでね。{台所|だいどころ}のテーブルの{上|うえ}にあるよ。",
+     "why": "Don't forget ～. で「～を{忘|わす}れないでね」。"
+    },
+    {
+     "t": "w",
+     "id": 205,
+     "q": "There are ten kinds of ice cream. You can ____ two of them.",
+     "a": "choose",
+     "c": [
+      "arrive",
+      "happen",
+      "worry"
+     ],
+     "ja": "アイスクリームは10{種類|しゅるい}あります。その{中|なか}から2つ{選|えら}べます。",
+     "why": "10{種類|しゅるい}の{中|なか}から2つだから「{選|えら}ぶ」。"
+    },
+    {
+     "t": "w",
+     "id": 203,
+     "q": "Lisa ____ all her classmates to her birthday party.",
+     "a": "invited",
+     "c": [
+      "guessed",
+      "closed",
+      "grew"
+     ],
+     "ja": "リサはクラスメート{全員|ぜんいん}を{誕生日|たんじょうび}パーティーに{招待|しょうたい}しました。",
+     "why": "invite A to B で「AをBに{招待|しょうたい}する」。"
+    },
+    {
+     "t": "w",
+     "id": 312,
+     "q": "These books are from the library. I have to ____ them by Friday.",
+     "a": "return",
+     "c": [
+      "marry",
+      "believe",
+      "smell"
+     ],
+     "ja": "これらの{本|ほん}は{図書館|としょかん}のものです。{金曜日|きんようび}までに{返|かえ}さなければなりません。",
+     "why": "{図書館|としょかん}の{本|ほん}は、{借|か}りたら{返|かえ}すよね。"
+    },
+    {
+     "t": "w",
+     "id": 319,
+     "q": "The math question was very difficult, so I couldn't ____ it.",
+     "a": "understand",
+     "c": [
+      "invite",
+      "wear",
+      "ride"
+     ],
+     "ja": "その{数学|すうがく}の{問題|もんだい}はとてもむずかしかったので、{理解|りかい}できませんでした。",
+     "why": "difficult（むずかしい）が{手|て}がかり。"
+    },
+    {
+     "t": "w",
+     "id": 214,
+     "q": "We ____ a week at my aunt's house last summer.",
+     "a": "spent",
+     "c": [
+      "told",
+      "built",
+      "wore"
+     ],
+     "ja": "{私|わたし}たちは{去年|きょねん}の{夏|なつ}、おばの{家|いえ}で1{週間|しゅうかん}{過|す}ごしました。",
+     "why": "spend＋{時間|じかん} で「（{時間|じかん}を）{過|す}ごす」。{過去形|かこけい}は spent。"
+    },
+    {
+     "t": "w",
+     "id": 415,
+     "q": "My bike was broken, but my father ____ it yesterday.",
+     "a": "fixed",
+     "c": [
+      "cried",
+      "baked",
+      "spoke"
+     ],
+     "ja": "{私|わたし}の{自転車|じてんしゃ}はこわれていましたが、{父|ちち}が{昨日|きのう}{直|なお}してくれました。",
+     "why": "broken（こわれた）ものだから「{直|なお}した」。"
+    },
+    {
+     "t": "w",
+     "id": 110,
+     "q": "I ____ my key, so I couldn't open the front door.",
+     "a": "lost",
+     "c": [
+      "grew",
+      "sang",
+      "taught"
+     ],
+     "ja": "かぎをなくしたので、{玄関|げんかん}のドアを{開|あ}けられませんでした。",
+     "why": "lose の{過去形|かこけい}は lost。"
+    },
+    {
+     "t": "w",
+     "id": 117,
+     "q": "This box is too heavy for me. Can you help me ____ it?",
+     "a": "carry",
+     "c": [
+      "arrive",
+      "marry",
+      "answer"
+     ],
+     "ja": "この{箱|はこ}は{私|わたし}には{重|おも}すぎます。{運|はこ}ぶのを{手伝|てつだ}ってくれますか。",
+     "why": "heavy（{重|おも}い）{箱|はこ}だから「{運|はこ}ぶ」。"
+    }
+   ]
+  },
+  {
+   "name": "たんごのもんだい③",
+   "qs": [
+    {
+     "t": "w",
+     "id": 176,
+     "q": "I wanted that bag, but it was too ____. I only had ten dollars.",
+     "a": "expensive",
+     "c": [
+      "sunny",
+      "hungry",
+      "early"
+     ],
+     "ja": "あのかばんがほしかったのですが、{高|たか}すぎました。10ドルしか{持|も}っていませんでした。",
+     "why": "10ドルでは{買|か}えなかったから「{高|たか}い」。"
+    },
+    {
+     "t": "w",
+     "id": 290,
+     "q": "Aya was ____ before her speech because many people were watching her.",
+     "a": "nervous",
+     "c": [
+      "cheap",
+      "cloudy",
+      "delicious"
+     ],
+     "ja": "{大勢|おおぜい}の{人|ひと}が{見|み}ていたので、アヤはスピーチの{前|まえ}にきんちょうしていました。",
+     "why": "{大勢|おおぜい}に{見|み}られているから「きんちょうした」。"
+    },
+    {
+     "t": "w",
+     "id": 373,
+     "q": "The train was so ____ that I couldn't sit down.",
+     "a": "crowded",
+     "c": [
+      "delicious",
+      "sick",
+      "thirsty"
+     ],
+     "ja": "{電車|でんしゃ}がとても{混|こ}んでいたので、すわれませんでした。",
+     "why": "so ～ that … で「とても～なので…」。"
+    },
+    {
+     "t": "w",
+     "id": 475,
+     "q": "It was ____ in the room, so I turned on the light.",
+     "a": "dark",
+     "c": [
+      "easy",
+      "famous",
+      "glad"
+     ],
+     "ja": "{部屋|へや}の{中|なか}が{暗|くら}かったので、{明|あ}かりをつけました。",
+     "why": "turn on the light（{明|あ}かりをつける）が{手|て}がかり。"
+    },
+    {
+     "t": "w",
+     "id": 476,
+     "q": "Mr. Hill has visited many ____ countries, such as Japan and France.",
+     "a": "foreign",
+     "c": [
+      "angry",
+      "nervous",
+      "tight"
+     ],
+     "ja": "ヒルさんは、{日本|にほん}やフランスなど、たくさんの{外国|がいこく}をおとずれたことがあります。",
+     "why": "foreign country で「{外国|がいこく}」。"
+    },
+    {
+     "t": "w",
+     "id": 490,
+     "q": "I was very ____ after the game, so I drank a lot of water.",
+     "a": "thirsty",
+     "c": [
+      "true",
+      "cheap",
+      "narrow"
+     ],
+     "ja": "{試合|しあい}のあと、とてものどがかわいていたので、{水|みず}をたくさん{飲|の}みました。",
+     "why": "{水|みず}をたくさん{飲|の}んだから「のどがかわいた」。"
+    },
+    {
+     "t": "w",
+     "id": 196,
+     "q": "“Do you want to see this movie?” “No, thanks. I've ____ seen it.”",
+     "a": "already",
+     "c": [
+      "later",
+      "ago",
+      "tonight"
+     ],
+     "ja": "「この{映画|えいが}を{見|み}たい？」「いいえ、けっこうです。もう{見|み}ました。」",
+     "why": "have already＋{過去分詞|かこぶんし} で「もう～した」。"
+    },
+    {
+     "t": "w",
+     "id": 86,
+     "q": "My brother and I always walk to school ____.",
+     "a": "together",
+     "c": [
+      "ago",
+      "yet",
+      "never"
+     ],
+     "ja": "{兄|あに}と{私|わたし}は、いつもいっしょに{歩|ある}いて{学校|がっこう}へ{行|い}きます。",
+     "why": "{2人|ふたり}で{行|い}くから「いっしょに」。"
+    },
+    {
+     "t": "w",
+     "id": 189,
+     "q": "It's a beautiful day. Let's go ____ and play in the park.",
+     "a": "outside",
+     "c": [
+      "almost",
+      "already",
+      "ever"
+     ],
+     "ja": "とてもいい{天気|てんき}です。{外|そと}に{行|い}って{公園|こうえん}で{遊|あそ}びましょう。",
+     "why": "go outside で「{外|そと}に{出|で}る」。"
+    },
+    {
+     "t": "w",
+     "id": 499,
+     "q": "My grandmother can't read the newspaper ____ her glasses.",
+     "a": "without",
+     "c": [
+      "during",
+      "until",
+      "across"
+     ],
+     "ja": "{祖母|そぼ}は、めがねなしでは{新聞|しんぶん}を{読|よ}めません。",
+     "why": "without ～ で「～なしで」。"
+    }
+   ]
+  },
+  {
+   "name": "じゅくごのもんだい①",
+   "qs": [
+    {
+     "t": "p",
+     "id": 905,
+     "q": "We enjoyed ____ in the sea last Sunday.",
+     "a": "swimming",
+     "c": [
+      "swim",
+      "to swim",
+      "swam"
+     ],
+     "ja": "{私|わたし}たちは{先週|せんしゅう}の{日曜日|にちようび}、{海|うみ}で{泳|およ}いで{楽|たの}しみました。",
+     "why": "enjoy のあとの{動詞|どうし}は ～ing の{形|かたち}にする。"
+    },
+    {
+     "t": "p",
+     "id": 911,
+     "q": "Mike is good ____ playing the guitar.",
+     "a": "at",
+     "c": [
+      "on",
+      "of",
+      "from"
+     ],
+     "ja": "マイクはギターをひくのが{得意|とくい}です。",
+     "why": "be good at ～ をまとめて{覚|おぼ}えよう。"
+    },
+    {
+     "t": "p",
+     "id": 925,
+     "q": "“What are you doing?” “I'm looking ____ my pen. I can't find it.”",
+     "a": "for",
+     "c": [
+      "with",
+      "by",
+      "of"
+     ],
+     "ja": "「{何|なに}をしているの？」「ペンをさがしているの。{見|み}つからないんだ。」",
+     "why": "look for ～ で「～をさがす」。"
+    },
+    {
+     "t": "p",
+     "id": 931,
+     "q": "Let's meet in ____ of the station at ten.",
+     "a": "front",
+     "c": [
+      "next",
+      "end",
+      "top"
+     ],
+     "ja": "10{時|じ}に{駅|えき}の{前|まえ}で{会|あ}いましょう。",
+     "why": "in front of ～ で「～の{前|まえ}に」。"
+    },
+    {
+     "t": "p",
+     "id": 939,
+     "q": "Many children took ____ in the festival.",
+     "a": "part",
+     "c": [
+      "care",
+      "turn",
+      "walk"
+     ],
+     "ja": "たくさんの{子|こ}どもたちがお{祭|まつ}りに{参加|さんか}しました。",
+     "why": "take part in ～ で「～に{参加|さんか}する」。"
+    },
+    {
+     "t": "p",
+     "id": 956,
+     "q": "Please turn ____ the TV before you go to bed.",
+     "a": "off",
+     "c": [
+      "from",
+      "at",
+      "with"
+     ],
+     "ja": "ねる{前|まえ}にテレビを{消|け}してください。",
+     "why": "turn off は「{消|け}す」、turn on は「つける」。"
+    },
+    {
+     "t": "p",
+     "id": 957,
+     "q": "I'm waiting ____ the bus. It's ten minutes late.",
+     "a": "for",
+     "c": [
+      "to",
+      "at",
+      "with"
+     ],
+     "ja": "バスを{待|ま}っています。10{分|ぷん}おくれています。",
+     "why": "wait for ～ で「～を{待|ま}つ」。"
+    },
+    {
+     "t": "p",
+     "id": 1005,
+     "q": "Can you take ____ of my dog while I'm on vacation?",
+     "a": "care",
+     "c": [
+      "trip",
+      "place",
+      "look"
+     ],
+     "ja": "{私|わたし}が{休暇|きゅうか}でいない{間|あいだ}、{犬|いぬ}の{世話|せわ}をしてくれますか。",
+     "why": "take care of ～ で「～の{世話|せわ}をする」。"
+    },
+    {
+     "t": "p",
+     "id": 1047,
+     "q": "Nana is interested ____ Japanese history.",
+     "a": "in",
+     "c": [
+      "to",
+      "of",
+      "at"
+     ],
+     "ja": "ナナは{日本|にほん}の{歴史|れきし}に{興味|きょうみ}があります。",
+     "why": "be interested in ～ をまとめて{覚|おぼ}えよう。"
+    },
+    {
+     "t": "p",
+     "id": 983,
+     "q": "Mr. Brown is proud ____ his son because he became a doctor.",
+     "a": "of",
+     "c": [
+      "to",
+      "with",
+      "at"
+     ],
+     "ja": "ブラウンさんは、{息子|むすこ}が{医者|いしゃ}になったので、ほこりに{思|おも}っています。",
+     "why": "be proud of ～ で「～をほこりに{思|おも}う」。"
+    }
+   ]
+  },
+  {
+   "name": "じゅくごのもんだい②",
+   "qs": [
+    {
+     "t": "p",
+     "id": 1020,
+     "q": "Last month, I went to Kyoto for the first ____.",
+     "a": "time",
+     "c": [
+      "way",
+      "place",
+      "idea"
+     ],
+     "ja": "{先月|せんげつ}、{私|わたし}は{初|はじ}めて{京都|きょうと}へ{行|い}きました。",
+     "why": "for the first time で「{初|はじ}めて」。"
+    },
+    {
+     "t": "p",
+     "id": 1015,
+     "q": "It's very cold outside. Wear your coat, or you'll ____ a cold.",
+     "a": "catch",
+     "c": [
+      "make",
+      "put",
+      "buy"
+     ],
+     "ja": "{外|そと}はとても{寒|さむ}いです。コートを{着|き}ないと、かぜをひきますよ。",
+     "why": "catch a cold で「かぜをひく」。"
+    },
+    {
+     "t": "p",
+     "id": 1084,
+     "q": "Could you ____ a picture of us in front of this statue?",
+     "a": "take",
+     "c": [
+      "speak",
+      "say",
+      "ride"
+     ],
+     "ja": "この{像|ぞう}の{前|まえ}で、{私|わたし}たちの{写真|しゃしん}をとってくれませんか。",
+     "why": "take a picture で「{写真|しゃしん}をとる」。"
+    },
+    {
+     "t": "p",
+     "id": 1097,
+     "q": "The test was hard, but Ryo didn't give ____. He answered all the questions.",
+     "a": "up",
+     "c": [
+      "at",
+      "for",
+      "from"
+     ],
+     "ja": "テストはむずかしかったけれど、リョウはあきらめませんでした。{全部|ぜんぶ}の{問題|もんだい}に{答|こた}えました。",
+     "why": "give up で「あきらめる」。"
+    },
+    {
+     "t": "p",
+     "id": 1051,
+     "q": "Her dream of becoming a singer finally came ____.",
+     "a": "true",
+     "c": [
+      "real",
+      "sure",
+      "fine"
+     ],
+     "ja": "{歌手|かしゅ}になるという{彼女|かのじょ}の{夢|ゆめ}が、ついに{実現|じつげん}しました。",
+     "why": "come true で「（{夢|ゆめ}などが）{実現|じつげん}する」。"
+    },
+    {
+     "t": "p",
+     "id": 974,
+     "q": "My mother can speak ____ English and French.",
+     "a": "both",
+     "c": [
+      "each",
+      "so",
+      "either"
+     ],
+     "ja": "{母|はは}は{英語|えいご}もフランス{語|ご}も{話|はな}せます。",
+     "why": "both A and B で「AもBも」。either は or といっしょに{使|つか}う。"
+    },
+    {
+     "t": "p",
+     "id": 1039,
+     "q": "Ken is as ____ as his father.",
+     "a": "tall",
+     "c": [
+      "taller",
+      "tallest",
+      "more tall"
+     ],
+     "ja": "ケンはお{父|とう}さんと{同|おな}じくらい{背|せ}が{高|たか}いです。",
+     "why": "as と as の{間|あいだ}は、もとの{形|かたち}（tall）のまま。"
+    },
+    {
+     "t": "p",
+     "id": 961,
+     "q": "I was ____ tired to do my homework last night.",
+     "a": "too",
+     "c": [
+      "so",
+      "very",
+      "enough"
+     ],
+     "ja": "{昨日|きのう}の{夜|よる}は、つかれすぎて{宿題|しゅくだい}ができませんでした。",
+     "why": "too ～ to … で「～すぎて…できない」。"
+    },
+    {
+     "t": "p",
+     "id": 1029,
+     "q": "Don't stay ____ late tonight. You have a test tomorrow.",
+     "a": "up",
+     "c": [
+      "to",
+      "for",
+      "at"
+     ],
+     "ja": "{今夜|こんや}はおそくまで{起|お}きていてはいけません。{明日|あした}テストがありますよ。",
+     "why": "stay up late で「{夜|よる}おそくまで{起|お}きている」。"
+    },
+    {
+     "t": "p",
+     "id": 1071,
+     "q": "I met my teacher on my ____ home from school.",
+     "a": "way",
+     "c": [
+      "road",
+      "time",
+      "door"
+     ],
+     "ja": "{学校|がっこう}から{家|いえ}に{帰|かえ}る{途中|とちゅう}で、{先生|せんせい}に{会|あ}いました。",
+     "why": "on my way home で「{家|いえ}に{帰|かえ}る{途中|とちゅう}で」。"
+    }
+   ]
+  }
+ ]
+}

@@ -44,6 +44,8 @@
   .stepwrap .step{flex:1;min-width:0}
   .prt{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#f5f9fb;color:var(--accent);display:grid;place-items:center;padding:0;touch-action:manipulation}
   .prt svg{width:24px;height:24px}
+  .prt.tst{right:56px}
+  .stepwrap .step .no{height:36px;display:flex;align-items:center}
   .prt:active{transform:scale(.93)}
   .step .no{font-size:12px;color:var(--accent);font-weight:700}
   .step .ttl{font-weight:700;margin:4px 0 6px}
@@ -370,12 +372,21 @@ function renderSteps(){
     pr.onclick = ()=>printStep(curLevel,i);
     const wrap = document.createElement("div"); wrap.className = "stepwrap";
     wrap.append(b, pr);
+    if(!s.drill){
+      const ts = document.createElement("button");
+      ts.className = "prt tst"; ts.title = "テストを受ける";
+      ts.setAttribute("aria-label", `STEP ${i+1} のテストを受ける`);
+      ts.innerHTML = TEST_ICON;
+      ts.onclick = ()=>startStep(curLevel,i,undefined,true);
+      wrap.append(ts);
+    }
     st.appendChild(wrap);
   });
 }
 /* ===== 確認テストの印刷（表: テスト／裏: 練習ノート） =====
    プリンタの選択や部数・両面などは、端末の標準の印刷画面で設定します。
    アプリ内（iframe）で開いているときは、iPad で画面全体が印刷されないように親ページに用紙を作ります。 */
+const TEST_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4H5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-6"/><path d="M18 2.5l3.5 3.5-9 9-4.5 1 1-4.5z"/><path d="M7.5 18h8"/></svg>';
 const PRINT_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3zm-3 11H8v-5h8v5zm3-7a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm-1-9H6v4h12V3z"/></svg>';
 const PRINT_CSS = `
   #printSheet{color:#111;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -683,7 +694,6 @@ function wordDone(){
   const w = S.queue[S.idx];
   if(w.phase!=="trace"){ S.hideTotal++; if(S.wordMiss===0) S.hideClean++; }
   if(S.wordMiss===0){ const g=$("good"); g.textContent = ["Good!","Nice!","Great!","Perfect!"][Math.floor(Math.random()*4)]; g.classList.add("on"); setTimeout(()=>g.classList.remove("on"),450); }
-  if(w.phase!=="trace" && !S.step.drill) speak(w.en); // 打ち終わりにもう一度発音
   setTimeout(()=>{
     S.idx++;
     if(S.idx >= S.queue.length) finish(); else loadWord();
