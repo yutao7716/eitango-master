@@ -1,5 +1,5 @@
 // えいたんごマスター Service Worker
-const CACHE_NAME = 'eitango-v21';
+const CACHE_NAME = 'eitango-v22';
 
 // キャッシュするリソース（初回インストール時）
 const PRECACHE_URLS = [
