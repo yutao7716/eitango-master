@@ -1038,7 +1038,7 @@
 
   <!-- もんだいドリル（問題がある級だけ表示） -->
   <button id="h-drill-btn" class="btn btn-block hidden" style="background:linear-gradient(135deg,#6470c4,#4f9db3);color:#fff;font-size:17px;padding:16px;border-radius:var(--radius);margin-bottom:14px;" onclick="go('drill')">
-    📝 もんだいドリル <span style="font-size:12px;opacity:.9;">あなうめ問題</span>
+    📝 <ruby>問題<rt>もんだい</rt></ruby>ドリル <span style="font-size:12px;opacity:.9;">テキストをえらぼう</span>
   </button>
 
   <!-- Time Attack button -->
@@ -1280,19 +1280,20 @@
 <div class="screen" id="screen-drill">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
     <button class="btn btn-info" onclick="drBack()" style="padding:8px 14px;">← もどる</button>
-    <div style="font-size:19px;font-weight:bold;color:var(--primary);">📝 もんだいドリル</div>
+    <div style="font-size:19px;font-weight:bold;color:var(--primary);">📝 <ruby>問題<rt>もんだい</rt></ruby>ドリル</div>
   </div>
   <div id="dr-start">
-    <div style="font-size:14px;margin-bottom:10px;">（　）に入ることばを、４つからえらぼう。</div>
+    <div id="dr-lead" style="font-size:14px;margin-bottom:10px;"></div>
     <div id="dr-sets"></div>
   </div>
   <div id="dr-game" class="hidden">
     <div class="counter-row"><span id="dr-name"></span><span><span id="dr-num"></span> / <span id="dr-total"></span>もん</span></div>
     <div class="prog-wrap"><div class="prog-fill" id="dr-prog" style="width:0"></div></div>
     <div class="quiz-q" id="dr-q" data-noruby></div>
+    <div id="dr-order" class="hidden"><div id="dr-hint"></div><div id="dr-ans"></div><div id="dr-chips"></div></div>
     <div class="quiz-choices"><button class="qc" id="drc0"></button><button class="qc" id="drc1"></button><button class="qc" id="drc2"></button><button class="qc" id="drc3"></button></div>
     <div id="dr-after" class="dr-off">
-      <div id="dr-fb"><b id="dr-mark"></b> <button class="btn dr-spk" onclick="speakText(DR.full)" aria-label="英文を聞く">🔊 きく</button>
+      <div id="dr-fb"><b id="dr-mark"></b> <button class="btn dr-spk" onclick="speakText(DR.full.replace(/^\w+: /gm, ''))" aria-label="英文を聞く">🔊 きく</button>
         <div id="dr-ja"></div><div id="dr-why"></div><div id="dr-word"></div></div>
       <button class="btn btn-primary btn-block" id="dr-next" onclick="drNext()">つぎへ →</button>
     </div>
@@ -1316,6 +1317,17 @@
 .dr-blank.ok{color:#3f9a86}.dr-blank.ng{color:#c0504d}
 .dr-off{visibility:hidden}
 #dr-next{scroll-margin-bottom:100px}
+#dr-q,#dr-ja{white-space:pre-line}
+.dr-group{font-weight:bold;color:var(--primary);margin-bottom:6px;font-size:15px}
+.dr-lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:699px){.dr-lessons{grid-template-columns:1fr}}
+.dr-lesson{background:#fff;border-radius:var(--radius);padding:10px 12px}
+.dr-row{display:flex;gap:8px}
+.dr-row .dr-set{flex:1;flex-direction:column;justify-content:center;gap:2px;margin:0;padding:8px 4px;min-height:64px;text-align:center}
+#dr-hint{font-size:16px;line-height:2;margin-bottom:8px}
+#dr-ans,#dr-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
+#dr-ans{min-height:58px;padding:6px;border:2px dashed var(--primary-light);border-radius:14px}
+#screen-drill .dr-chip{width:auto;padding:8px 16px}
 #dr-fb{background:#f5f7fd;border-radius:14px;padding:10px 14px;margin:12px 0;font-size:14px;line-height:1.9;text-align:left;min-height:138px}
 #dr-mark{font-size:17px}
 .dr-spk{min-height:36px;padding:4px 14px;font-size:13px;background:#e3e7f8;color:var(--primary);float:right}
@@ -1505,6 +1517,7 @@
 <!-- ============================================================
   JAVASCRIPT
   ============================================================ -->
+<script src="kana.js"></script>
 <script src="lock.js"></script>
 <script>
 // ────────────────────────────────────────────────────────────
@@ -1675,7 +1688,7 @@ function go(name) {
   if (name==='gacha')     gachaUpdate();
   if (name==='weakwords') wwUpdate();
   if (name==='timeatk')   taInit();
-  if (name==='drill')     drList();
+  if (name==='drill')     drBooks();
   if (name==='typing')    typingOpen();
   if (name==='wordlist')  { wlCurrentFilter='all'; document.querySelectorAll('.wl-filter-btn').forEach((b,i)=>b.classList.toggle('active',i===0)); wlRender(); }
   const badge = $('char-badge');
@@ -1690,7 +1703,7 @@ function go(name) {
 // HOME
 // ────────────────────────────────────────────────────────────
 function homeUpdate() {
-  $('h-drill-btn').classList.toggle('hidden', !DRILL_FILES[currentGrade]);
+  $('h-drill-btn').classList.toggle('hidden', !DRILL_BOOKS[currentGrade]);
   const lc = S.learned.size, total = getActiveVocab().length;
   const pct = Math.round(lc/total*100);
   $('h-stars').textContent  = S.stars;
@@ -2620,40 +2633,71 @@ function toggleAutoSpeak() {
 // ────────────────────────────────────────────────────────────
 // もんだいドリル（穴うめ）  問題: drill/grade-*.json（t:'w'=単語, 'p'=熟語。id は級データの番号）
 // ────────────────────────────────────────────────────────────
-const DRILL_FILES = { '3': './drill/grade-3.json?v=1' };   // 問題を変えたら v と sw.js の一覧も上げる
-const DR = { grade:null, sets:[], set:0, qs:[], idx:0, score:0, miss:[], choices:[], answered:false, practice:false, full:'' };
-function drKey() { return `eitan_drill_${DR.grade}`; }
+// 級ごとのテキスト一覧。file はアプリ独自の問題。enc は本から取り込んだ問題で、合言葉で暗号化する（元データは private/drill/）
+const DRILL_BOOKS = {
+  '3': [{ id:'app', name:'アプリの れんしゅう{問題|もんだい}', file:'./drill/grade-3.json?v=1' }],   // 問題を変えたら v と sw.js の一覧も上げる
+  '4': [{ id:'yokuwakaru', name:'よくわかるドリル', enc:'drill-4' }],
+};
+const DR = { key:null, book:null, order:[], sets:[], set:0, qs:[], idx:0, score:0, miss:[], choices:[], answered:false, practice:false, full:'' };
+// アプリ独自の問題は、これまでの記録をそのまま使う
+function drKey() { return DR.book.id === 'app' ? `eitan_drill_${currentGrade}` : `eitan_drill_${currentGrade}_${DR.book.id}`; }
 function drBest() { try { return JSON.parse(localStorage.getItem(drKey())) || {}; } catch(e) { return {}; } }
 // 苦手リストは 単語 と 熟語 で別なので、問題の種類に合わせて記録する
 function drRecord(q, ok) {
   const keep = currentMode;
   currentMode = q.t === 'p' ? 'phrases' : 'words';
-  try { ok ? easeMistake(q.id) : trackMistake(q.id); } finally { currentMode = keep; }
+  try { if (q.id !== undefined) ok ? easeMistake(q.id) : trackMistake(q.id); } finally { currentMode = keep; }   // 本の問題は単語の番号がない
   addPoints(ok);
   recordDaily();
 }
-async function drList() {
+// テキストをえらぶ画面
+function drBooks() {
   hide('dr-game'); hide('dr-result'); show('dr-start');
-  const g = currentGrade, box = $('dr-sets');
-  if (DR.grade !== g) {
+  DR.book = null;
+  $('dr-sets').className = '';
+  $('dr-lead').textContent = 'テキストをえらぼう。';
+  $('dr-sets').innerHTML = (DRILL_BOOKS[currentGrade] || []).map((b,i) => `<button class="dr-set" onclick="drOpen(${i})"><div>📘 ${drRuby(b.name)}</div></button>`).join('');
+}
+async function drOpen(i) {
+  const b = DRILL_BOOKS[currentGrade][i], key = currentGrade + '/' + b.id, box = $('dr-sets');
+  DR.book = b;
+  if (DR.key !== key) {
     box.textContent = 'よみこみ中…';
     try {
-      const r = await fetch(DRILL_FILES[g]);
-      if (!r.ok) throw 0;
-      DR.sets = (await r.json()).sets; DR.grade = g;
-    } catch(e) { box.textContent = '問題を読みこめませんでした。Wi-Fiを確かめて、もう一度ひらいてね。'; return; }
+      let data;
+      if (b.enc) data = await EitanLock.json(b.enc);
+      else { const r = await fetch(b.file); if (!r.ok) throw 0; data = await r.json(); }
+      DR.sets = data.sets; DR.key = key;
+    } catch(e) { box.textContent = e && e.message === 'nofile' ? 'この問題は、まだ準備中です。' : '問題を読みこめませんでした。Wi-Fiを確かめて、もう一度ひらいてね。'; return; }
   }
-  const best = drBest();
-  box.innerHTML = DR.sets.map((s,i) => `<button class="dr-set" onclick="drStart(${i})">${s.name}` +
-    (best[i] === undefined ? `<span>${s.qs.length}もん</span>` : `<span class="done">${best[i] === s.qs.length ? '💮' : '⭐'} ベスト ${best[i]}/${s.qs.length}</span>`) + '</button>').join('');
+  drList();
 }
-function drBack() { $('dr-start').classList.contains('hidden') ? drList() : go('home'); }
+// えらんだテキストの問題一覧
+function drList() {
+  hide('dr-game'); hide('dr-result'); show('dr-start');
+  const best = drBest();
+  const btn = (s,i) => `<button class="dr-set" onclick="drStart(${i})"><div>${drRuby(s.name)}</div>` +
+    (best[i] === undefined ? `<span>${s.qs.length}もん</span>` : `<span class="done">${best[i] === s.qs.length ? '💮' : '⭐'} ベスト ${best[i]}/${s.qs.length}</span>`) + '</button>';
+  $('dr-lead').innerHTML = '📘 ' + drRuby(DR.book.name);
+  // group（レッスン）がある問題は、レッスンごとのカードにまとめて1画面に収める
+  const groups = [...new Set(DR.sets.map(s => s.group))];
+  $('dr-sets').className = groups[0] ? 'dr-lessons' : '';
+  $('dr-sets').innerHTML = !groups[0] ? DR.sets.map(btn).join('') : groups.map(g =>
+    `<div class="dr-lesson"><div class="dr-group">${drRuby(g)}</div><div class="dr-row">` +
+    DR.sets.map((s,i) => s.group === g ? btn(s,i) : '').join('') + '</div></div>').join('');
+}
+function drBack() {
+  if ($('dr-start').classList.contains('hidden')) drList();
+  else if (DR.book) drBooks();
+  else go('home');
+}
 function drStart(i) { DR.set = i; DR.practice = false; drBegin(DR.sets[i].qs); }
 function drRetryMiss() { DR.practice = true; drBegin(DR.miss); }
 function drBegin(qs) {
   DR.qs = shuffle([...qs]); DR.idx = 0; DR.score = 0; DR.miss = [];
   hide('dr-start'); hide('dr-result'); show('dr-game');
-  $('dr-name').textContent = DR.sets[DR.set].name;
+  const set = DR.sets[DR.set];
+  $('dr-name').innerHTML = (set.group ? set.group.split('「')[0] + ' ' : '') + drRuby(set.name);
   $('dr-total').textContent = DR.qs.length;
   drRender();
 }
@@ -2665,28 +2709,65 @@ function drSentence(q, word, cls) {
 // ふりがなは問題データに {漢字|よみ} の形で書いてある（自動ルビは読みまちがいがあるため使わない）
 function drRuby(s) { return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/\{([^|}]+)\|([^}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>'); }
 function drRender() {
-  const q = DR.qs[DR.idx];
-  DR.answered = false; DR.full = q.q.replace('____', q.a);
+  const q = DR.qs[DR.idx], order = q.t === 'o';
+  DR.answered = false;
   $('dr-num').textContent = DR.idx + 1;
   $('dr-prog').style.width = `${DR.idx / DR.qs.length * 100}%`;
-  drSentence(q);
-  DR.choices = shuffle([q.a, ...q.c]);
-  DR.choices.forEach((c,i) => { const b = $('drc'+i); b.className = 'qc'; b.disabled = false; b.textContent = c; b.onclick = () => drAns(i); });
   $('dr-after').classList.add('dr-off');
+  $('dr-order').classList.toggle('hidden', !order);
+  $('dr-q').classList.toggle('hidden', order);
+  document.querySelector('#dr-game .quiz-choices').classList.toggle('hidden', order);
+  if (order) return drOrderStart(q);
+  DR.full = q.q.replace('____', q.a);
+  drSentence(q);
+  // 2たくは本と同じ順にならべる
+  DR.choices = q.c.length === 1 ? [q.a, ...q.c].sort() : shuffle([q.a, ...q.c]);
+  [0,1,2,3].forEach(i => { const b = $('drc'+i), c = DR.choices[i]; b.className = 'qc' + (c === undefined ? ' hidden' : ''); b.disabled = false; b.textContent = c || ''; b.onclick = () => drAns(i); });
 }
 function drAns(i) {
   if (DR.answered) return;
-  DR.answered = true;
   const q = DR.qs[DR.idx], ok = DR.choices[i] === q.a;
   DR.choices.forEach((c,n) => { $('drc'+n).disabled = true; if (c === q.a) $('drc'+n).classList.add(ok ? 'correct' : 'reveal'); });
-  if (ok) DR.score++; else { $('drc'+i).classList.add('wrong'); DR.miss.push(q); }
+  if (!ok) $('drc'+i).classList.add('wrong');
   drSentence(q, q.a, ok ? 'ok' : 'ng');
+  drDone(q, ok);
+}
+// 並び替え: ことばを順にタップする。ならべた方をタップすると戻る
+const drCap = t => t.charAt(0).toUpperCase() + t.slice(1);
+function drLine(q, words) {
+  const w = words.join(' ');
+  return (q.pre ? q.pre + ' ' + w : drCap(w)) + q.post;
+}
+function drOrderStart(q) {
+  DR.full = drLine(q, q.words);
+  let mix;
+  do { mix = shuffle(q.words.map((w,i) => i)); } while (mix.every((v,i) => v === i));
+  DR.mix = mix; DR.order = [];
+  $('dr-hint').innerHTML = drRuby(q.ja) + `<br><b>${q.pre ? q.pre + ' ' : ''}（　　）${q.post}</b>`;
+  drOrderDraw();
+}
+function drOrderDraw(cls) {
+  const q = DR.qs[DR.idx];
+  const chip = (i, fn) => { const b = document.createElement('button'); b.className = 'qc dr-chip ' + (cls || ''); b.textContent = q.words[i]; b.disabled = DR.answered; b.onclick = () => fn(i); return b; };
+  $('dr-ans').replaceChildren(...DR.order.map(i => chip(i, n => { DR.order.splice(DR.order.indexOf(n), 1); drOrderDraw(); })));
+  $('dr-chips').replaceChildren(...DR.mix.filter(i => !DR.order.includes(i)).map(i => chip(i, n => {
+    DR.order.push(n);
+    if (DR.order.length < q.words.length) return drOrderDraw();
+    const ok = DR.order.every((v,k) => q.words[v] === q.words[k]);
+    DR.answered = true;
+    drOrderDraw(ok ? 'correct' : 'wrong');
+    drDone(q, ok);
+  })));
+}
+function drDone(q, ok) {
+  DR.answered = true;
+  if (ok) DR.score++; else DR.miss.push(q);
   drRecord(q, ok);
-  const w = (q.t === 'p' ? PHRASES : V).find(x => x.id === q.id);
+  const w = q.id === undefined ? null : (q.t === 'p' ? PHRASES : V).find(x => x.id === q.id);
   $('dr-mark').textContent = ok ? '✅ せいかい！' : '❌ ざんねん…';
-  $('dr-ja').innerHTML = drRuby(q.ja);
+  $('dr-ja').innerHTML = q.t === 'o' ? '' : drRuby(q.ja);
   $('dr-why').innerHTML = '💡 ' + drRuby(q.why);
-  $('dr-word').textContent = w ? `${w.w} ＝ ${getMeaning(w)}` : '';
+  $('dr-word').textContent = q.t === 'o' ? DR.full : w ? `${w.w} ＝ ${getMeaning(w)}` : '';
   $('dr-next').textContent = DR.idx + 1 < DR.qs.length ? 'つぎへ →' : 'けっかを見る →';
   $('dr-after').classList.remove('dr-off');
   if (innerWidth < 700) $('dr-next').scrollIntoView({ block:'end', behavior:'smooth' });
@@ -2818,7 +2899,7 @@ function wlRender() {
   }
   tableEl.innerHTML = items.map(w => {
     const learned = S.learned.has(w.id);
-    const mean    = Array.isArray(w.m) ? w.m[0] : (w.m || '');
+    const mean    = S.easyMode ? getMeaning(w).split('・')[0] : (Array.isArray(w.m) ? w.m[0] : (w.m || ''));
     const type    = w.p === '熟語' ? '熟語' : '単語';
     return `<div class="wl-row">
       <div class="wl-dot ${learned ? 'learned' : 'unseen'}"></div>
@@ -2983,6 +3064,7 @@ function toggleEasyMode() {
   const btn = $('easy-bar-btn');
   btn.textContent = S.easyMode ? 'ON' : 'OFF';
   btn.classList.toggle('on', S.easyMode);
+  if (window.kanaSync) kanaSync();
   typingSend();
 
   // フラッシュカード画面の即時更新
@@ -3048,6 +3130,7 @@ window.addEventListener('load', async ()=>{
   var R = window.RUBY_DICT; if (!R) return;
   var KJ = /[\u4e00-\u9fff\u3005\u3007]/, DG = /[0-9０-９]/;
   var esc = function(c){ return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c; };
+  var SEP = /[\s・、＝]/;
   function conv(t){
     var out='', i=0, changed=false, n=t.length;
     while (i<n) {
@@ -3055,6 +3138,15 @@ window.addEventListener('load', async ()=>{
       var ctx = prev && (KJ.test(prev) || DG.test(prev));
       if (KJ.test(ch) && DG.test(prev) && R.c[ch]) { out+='<ruby>'+ch+'<rt>'+R.c[ch]+'</rt></ruby>'; i++; changed=true; continue; }
       var hit=null;
+      // 単語の意味は、意味ぜんたいが一致したときに専用の読みを付ける
+      if (R.m && (i===0 || SEP.test(prev))) {
+        for (var e=n; e>i; e--) {
+          if (e<n && !SEP.test(t[e])) continue;
+          var mr = R.m[t.slice(i,e)];
+          if (mr) { hit=[e-i,mr]; break; }
+        }
+        if (hit) { out+=hit[1]; i+=hit[0]; changed=true; continue; }
+      }
       for (var L=Math.min(10,n-i); L>=1; L--) {
         var k=t.substr(i,L);
         if (L===1 && !KJ.test(k)) break;

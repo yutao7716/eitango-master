@@ -1,5 +1,5 @@
 // えいたんごマスター Service Worker
-const CACHE_NAME = 'eitango-v19';
+const CACHE_NAME = 'eitango-v21';
 
 // キャッシュするリソース（初回インストール時）
 const PRECACHE_URLS = [
@@ -8,6 +8,7 @@ const PRECACHE_URLS = [
   './typing/index.html',
   './ruby-dict.js',
   './lock.js',
+  './kana.js',
   './tantanjukugo/index.html',
   './drill/grade-3.json?v=1',
 ];

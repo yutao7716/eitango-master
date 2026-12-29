@@ -16,6 +16,8 @@ const normalize = s => s.normalize('NFKC').toLowerCase().replace(/[\s\-‐-―�
 function sources() {
   const o = {};
   for (const f of readdirSync(join(SRC, 'words')).sort()) if (/^grade-.*\.json$/.test(f)) o[f.replace('.json', '')] = readFileSync(join(SRC, 'words', f), 'utf8');
+  // 本から取り込んだ問題ドリル（private/drill/drill-*.json → words/drill-*.enc）
+  for (const f of readdirSync(join(SRC, 'drill')).sort()) if (/^drill-.*\.json$/.test(f)) o[f.replace('.json', '')] = readFileSync(join(SRC, 'drill', f), 'utf8');
   o.tantanjukugo = readFileSync(join(SRC, 'tantanjukugo.html'), 'utf8');
   for (const k in o) if (k !== 'tantanjukugo') JSON.parse(o[k]);
   return o;
@@ -90,7 +92,7 @@ for (const [name, text] of Object.entries(src)) {
   files[name] = createHash('sha256').update(d).digest('hex').slice(0, 12); changed++;
 }
 for (const n in sealed) writeFileSync(join(OUT, n + '.enc'), sealed[n]);
-const check = Object.keys(src).sort((a, b) => src[a].length - src[b].length)[0];
+const check = Object.keys(src).filter(n => n.startsWith('grade-')).sort((a, b) => src[a].length - src[b].length)[0];
 writeFileSync(LOCK, JSON.stringify({ v: 1, salt, iterations: ITER, check, files }, null, 1) + '\n');
 for (const n in src) if (await unseal(n, key) !== src[n]) { console.log(`確認に失敗しました: ${n}`); process.exit(1); }
 console.log(`\n完了しました。${Object.keys(src).length}個のうち${changed}個を暗号化し、元どおり開けることを確認しました。`);
