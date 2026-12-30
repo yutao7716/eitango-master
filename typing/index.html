@@ -257,6 +257,7 @@
 
 <script src="../kana.js"></script>
 <script src="../lock.js"></script>
+<script src="../pdfprint.js"></script>
 <script>
 /* ===== 教材データ =====
    えいたんごマスターで選んだ級の英単語（または熟語）を、10語ずつのステップにして練習します。
@@ -402,7 +403,7 @@ const PRINT_CSS = `
   #printSheet .score{font-size:12pt;white-space:nowrap}
   #printSheet .lead2{font-size:9pt;color:#555}
   #printSheet .qs{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,1fr);column-gap:10mm;margin-top:4mm}
-  #printSheet .q{display:flex;flex-direction:column;justify-content:space-between;padding:2mm 0 5mm;min-height:0}
+  #printSheet .q{display:flex;align-items:stretch;flex-direction:column;justify-content:space-between;padding:2mm 0 5mm;min-height:0}
   #printSheet .qt{display:flex;gap:3mm;font-size:12pt;line-height:1.9}
   #printSheet .qn{font-size:10pt;min-width:8mm}
   #printSheet .rule{height:15mm;display:flex;flex-direction:column;justify-content:space-between}
@@ -459,6 +460,8 @@ function printStep(li,si){
       <button onclick="document.getElementById('printSheet').remove()">とじる</button></div>` + buildSheet(li,si);
   doc.body.appendChild(sheet);
   win.autoRuby?.(sheet); // 親アプリの漢字ルビを、印刷する前に付ける
+  // ホーム画面のアプリでは、PDF にして共有の画面から印刷する（ルビが付いてから作る）
+  win.SheetPDF?.prepare(sheet, sheet.querySelector('.bar .go'), `確認テスト_STEP${si+1}.pdf`);
 }
 
 function testKey(li,si){

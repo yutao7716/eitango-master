@@ -1521,6 +1521,7 @@
   ============================================================ -->
 <script src="kana.js"></script>
 <script src="lock.js"></script>
+<script src="pdfprint.js"></script>
 <script>
 // ────────────────────────────────────────────────────────────
 // VOCABULARY (JSONから動的読み込み)
@@ -2706,14 +2707,23 @@ function drMarkSeen(qs) {
   qs.forEach(q => seen[drQid(q)] = (seen[drQid(q)] || 0) + 1);
   localStorage.setItem(drSeenKey(), JSON.stringify(seen));
 }
-// まだ出ていない問題（出た回数が少ない問題）を先にえらぶ。「ここがポイント」の問題(src:'point')は DR.point 問を必ず入れる
+// まだ出ていない問題（出た回数が少ない問題）を先にえらぶ。
+// 答えが過去形ばかりにならないように、2つのグループ(k:0 そのレッスンの形 / k:1 くらべる形)から半分ずつ出す。
+// 「ここがポイント」の問題(src:'point')も多めに入れる
 function drPick(pool) {
   if (!DR.pick) return pool;
   const seen = drSeen();
   const sorted = shuffle([...pool]).sort((a,b) => (seen[drQid(a)] || 0) - (seen[drQid(b)] || 0));
-  const point = sorted.filter(q => q.src === 'point').slice(0, DR.point);
-  const rest = sorted.filter(q => q.src !== 'point').slice(0, DR.pick - point.length);
-  return shuffle([...point, ...rest]);
+  const half = k => {
+    const s = sorted.filter(q => (q.k || 0) === k);
+    const point = s.filter(q => q.src === 'point').slice(0, Math.ceil(DR.point / 2));
+    const rest = [...s.filter(q => q.src !== 'point'), ...s.filter(q => q.src === 'point' && !point.includes(q))];
+    return [...point, ...rest].slice(0, DR.pick / 2);
+  };
+  const picked = [...half(0), ...half(1)];
+  // 片方のグループが足りないときは、残りから足す
+  picked.push(...sorted.filter(q => !picked.includes(q)).slice(0, DR.pick - picked.length));
+  return shuffle(picked);
 }
 function drBack() {
   if ($('dr-start').classList.contains('hidden')) drList();
@@ -2885,7 +2895,11 @@ function drPrint(n) {
   const sheet = document.createElement('div'); sheet.id = 'printSheet'; sheet.setAttribute('data-noruby', '');
   sheet.innerHTML = '<div class="bar"><span>印刷の画面で「両面」をえらぶと、紙1まいになります</span><button class="go">印刷する</button><button class="key">こたえも付ける</button><button class="close">とじる</button></div><div class="pages"></div>';
   document.body.appendChild(sheet);
-  const draw = () => { sheet.querySelector('.pages').innerHTML = drSheet(n, list, key); drFit(sheet); };
+  const draw = () => {
+    sheet.querySelector('.pages').innerHTML = drSheet(n, list, key); drFit(sheet);
+    // ホーム画面のアプリでは、PDF にして共有の画面から印刷する
+    window.SheetPDF?.prepare(sheet, sheet.querySelector('.go'), `問題ドリル_${drGroups()[n].split('「')[0].replace(' ','')}.pdf`, () => drMarkSeen(list.map(p => p.q)));
+  };
   sheet.querySelector('.go').onclick = () => { drMarkSeen(list.map(p => p.q)); window.print(); };
   sheet.querySelector('.key').onclick = e => { key = !key; e.target.textContent = key ? 'こたえを外す' : 'こたえも付ける'; draw(); };
   sheet.querySelector('.close').onclick = drPrintClose;
