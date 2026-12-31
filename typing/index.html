@@ -258,6 +258,7 @@
 <script src="../kana.js"></script>
 <script src="../lock.js"></script>
 <script src="../pdfprint.js"></script>
+<script src="../sfx.js"></script>
 <script>
 /* ===== 教材データ =====
    えいたんごマスターで選んだ級の英単語（または熟語）を、10語ずつのステップにして練習します。
@@ -694,6 +695,7 @@ function typeChar(ch){
   $("mAcc").textContent = Math.round(S.typed/(S.typed+S.miss)*100);
 }
 function wordDone(){
+  playCorrect();
   S.busy = true; S.pauseAt = performance.now(); // 次の単語までの待ち時間はタイムに入れない
   const w = S.queue[S.idx];
   if(w.phase!=="trace"){ S.hideTotal++; if(S.wordMiss===0) S.hideClean++; }

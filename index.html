@@ -1522,6 +1522,7 @@
 <script src="kana.js"></script>
 <script src="lock.js"></script>
 <script src="pdfprint.js"></script>
+<script src="sfx.js"></script>
 <script>
 // ────────────────────────────────────────────────────────────
 // VOCABULARY (JSONから動的読み込み)
@@ -1909,6 +1910,7 @@ function qAns(idx) {
   for (let i=0;i<4;i++) $('qc'+i).disabled = true;
 
   if (ok) {
+    playCorrect();
     $('qc'+idx).classList.add('correct');
     S.q.score++;
     S.q.sessionStars++;
@@ -2029,6 +2031,7 @@ function tAns(ok) {
   inp.disabled = true;
   hide('t-submit');
   if (ok) {
+    playCorrect();
     inp.className = 't-input correct';
     S.t.score++;
     S.t.sessionStars++;
@@ -2802,7 +2805,7 @@ function drAns(i) {
 }
 function drDone(q, ok) {
   DR.answered = true;
-  if (ok) DR.score++; else DR.miss.push(q);
+  if (ok) { DR.score++; playCorrect(); } else DR.miss.push(q);
   drRecord(q, ok);
   if (DR.pick) drMarkSeen([q]);
   const w = q.id === undefined ? null : (q.t === 'p' ? PHRASES : V).find(x => x.id === q.id);
@@ -3134,7 +3137,7 @@ function taAns(idx, choices) {
   for (let i=0;i<4;i++) $('tac'+i).disabled = true;
   $('tac'+idx).classList.add(ok ? 'correct' : 'wrong');
   if (!ok) $('tac'+TA.correctIdx).classList.add('reveal');
-  if (ok) { TA.score++; $('ta-score').textContent = TA.score; }
+  if (ok) { playCorrect(); TA.score++; $('ta-score').textContent = TA.score; }
   TA.idx++;
   setTimeout(()=>{ if (TA.timeLeft > 0) taRender(); }, ok ? 300 : 700);
 }

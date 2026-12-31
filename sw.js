@@ -1,5 +1,5 @@
 // えいたんごマスター Service Worker
-const CACHE_NAME = 'eitango-v23';
+const CACHE_NAME = 'eitango-v24';
 
 // キャッシュするリソース（初回インストール時）
 const PRECACHE_URLS = [
@@ -10,6 +10,7 @@ const PRECACHE_URLS = [
   './lock.js',
   './kana.js',
   './pdfprint.js',
+  './sfx.js',
   './vendor/html2canvas.min.js',
   './vendor/jspdf.umd.min.js',
   './tantanjukugo/index.html',
@@ -64,7 +65,10 @@ self.addEventListener('fetch', event => {
 
   // HTML（index.html等）はネットワーク優先：更新を即反映、オフライン時のみキャッシュ
   const isLock = new URL(event.request.url).pathname.endsWith('/words/lock.json');
-  if (isLock || isHtmlRequest(event.request)) {
+  // アプリ本体のJS（ふりがな辞書など）もネットワーク優先：画面と辞書の版がずれないようにする
+  const path = new URL(event.request.url).pathname;
+  const isAppJs = path.endsWith('.js') && !path.includes('/vendor/');
+  if (isLock || isAppJs || isHtmlRequest(event.request)) {
     event.respondWith(
       fetch(event.request, { cache: 'no-cache' }).then(response => {  // 毎回サーバーに更新を確認する
         if (response && response.status === 200 && response.type !== 'opaque') {
@@ -73,7 +77,7 @@ self.addEventListener('fetch', event => {
         }
         return response;
       }).catch(() =>
-        caches.match(event.request, { ignoreSearch: true }).then(cached => cached || (isLock ? Response.error() : caches.match('./index.html')))
+        caches.match(event.request, { ignoreSearch: true }).then(cached => cached || (isLock || isAppJs ? Response.error() : caches.match('./index.html')))
       )
     );
     return;
