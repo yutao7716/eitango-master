@@ -1041,6 +1041,11 @@
     📝 <ruby>問題<rt>もんだい</rt></ruby>ドリル <span style="font-size:12px;opacity:.9;">テキストをえらぼう</span>
   </button>
 
+  <!-- 音読（4級だけ表示） -->
+  <button id="h-ondoku-btn" class="btn btn-block hidden" style="background:linear-gradient(135deg,#5fa889,#7cb8c9);color:#fff;font-size:17px;padding:16px;border-radius:var(--radius);margin-bottom:14px;" onclick="go('ondoku')">
+    🗣️ <ruby>音読<rt>おんどく</rt></ruby> <span style="font-size:12px;opacity:.9;">声に出して読もう</span>
+  </button>
+
   <!-- Time Attack button -->
   <button class="btn btn-block" style="background:linear-gradient(135deg,#df9bb3,#d68a6b);color:#fff;font-size:17px;padding:16px;border-radius:var(--radius);margin-bottom:14px;" onclick="go('timeatk')">
     ⏱️ タイムアタック！ <span id="h-ta-best" style="font-size:12px;opacity:.8;"></span>
@@ -1342,6 +1347,91 @@
 <!-- ============================================================
   PROGRESS / DASHBOARD
   ============================================================ -->
+<div class="screen" id="screen-ondoku">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+    <button class="btn btn-info" onclick="odBack()" style="padding:8px 14px;">← もどる</button>
+    <div style="font-size:19px;font-weight:bold;color:var(--primary);">🗣️ <ruby>音読<rt>おんどく</rt></ruby></div>
+  </div>
+  <div id="od-list">
+    <div id="od-lead" style="font-size:14px;margin-bottom:10px;"></div>
+    <div id="od-cards"></div>
+  </div>
+  <div id="od-week" class="hidden">
+    <div id="od-wtitle" style="font-weight:bold;font-size:17px;margin-bottom:2px;"></div>
+    <div id="od-tag" style="font-size:12px;color:var(--text-sub);margin-bottom:8px;"></div>
+    <div id="od-passage" class="od-passage"></div>
+    <div class="od-keys"><b>じゅうよう語句</b><ul id="od-keys"></ul></div>
+    <div class="od-row"><button class="btn dr-spk-big" onclick="odSpeak()">🔊 きく</button> <button class="btn btn-primary odr-go" onclick="odrStart()">🏃 流し読み</button></div>
+    <div class="od-checks"><span style="font-weight:bold;">音読チェック：</span><span id="od-checks"></span></div>
+    <button class="btn btn-primary btn-block" onclick="odQuiz()">確認問題へ →</button>
+  </div>
+  <div id="od-quiz" class="hidden">
+    <div class="counter-row"><span id="od-qname"></span></div>
+    <div class="quiz-q" id="od-q" data-noruby></div>
+    <div class="quiz-choices" id="od-choices"></div>
+    <div id="od-fb" class="od-fb hidden"></div>
+    <button class="btn btn-block" onclick="odWeek(OD.cur)">← 音読にもどる</button>
+  </div>
+</div>
+<style>
+#screen-ondoku .quiz-q{font-size:20px;line-height:1.7;text-align:left;font-family:"Helvetica Neue",Arial,sans-serif}
+#screen-ondoku .qc{font-size:17px;min-height:52px}
+.od-passage{font-size:19px;line-height:1.9;background:#fff;border-radius:16px;padding:14px 16px;white-space:pre-line;text-align:left;font-family:"Helvetica Neue",Arial,sans-serif;margin-bottom:10px}
+.od-keys{font-size:14px;line-height:1.7;margin-bottom:8px}
+.od-keys ul{margin:4px 0 0 18px;padding:0}
+.od-row{display:flex;justify-content:flex-end;margin-bottom:6px}
+.dr-spk-big{min-height:40px;padding:6px 16px;background:#e3e7f8;color:var(--primary)}
+.od-checks{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;margin:12px 0}
+.od-checks label{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:bold;font-size:14px}
+.od-checks input{width:22px;height:22px}
+.od-fb{background:#f5f7fd;border-radius:14px;padding:10px 14px;margin:12px 0;font-size:15px;line-height:1.8;text-align:left}
+#od-cards .dr-set small{font-weight:normal;color:var(--text-sub)}
+</style>
+
+<div class="screen" id="screen-odread">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+    <button class="btn btn-info" onclick="odrBack()" style="padding:8px 14px;">← もどる</button>
+    <div style="font-size:19px;font-weight:bold;color:var(--primary);">🏃 <ruby>流<rt>なが</rt></ruby>し<ruby>読<rt>よ</rt></ruby>み</div>
+    <span id="odr-name" style="margin-left:auto;font-size:13px;color:var(--text-sub);"></span>
+  </div>
+  <div class="odr-top">
+    <div id="odr-speed" style="display:flex;gap:6px;"></div>
+    <button class="odr-tg" id="odr-voice" onclick="odrToggleVoice()">🔊 音声：入</button>
+    <button class="odr-tg" id="odr-pause" onclick="odrPause()">⏸ とめる</button>
+  </div>
+  <div class="odr-prog"><i id="odr-prog"></i></div>
+  <div id="odr-pop" class="odr-pop hidden"></div>
+  <div id="odr-text" class="odr-text" lang="en"></div>
+  <div id="odr-end" class="odr-end hidden">
+    <div class="odr-endh">You finished the reading! 🎉</div>
+    <p>えいごで、さいごまで読んだね。</p>
+    <div class="odr-btns">
+      <button class="btn" onclick="odrStart()">もう一度読む</button>
+      <button class="btn btn-primary" onclick="odrQuiz()">確認問題へ →</button>
+    </div>
+  </div>
+  <div class="odr-help">わからない単語にタッチすると、意味が出るよ。</div>
+</div>
+<style>
+#screen-odread .odr-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.odr-top button{min-height:44px;padding:4px 14px;border-radius:50px;border:1.5px solid var(--primary);background:#fff;color:var(--primary);font:inherit;font-weight:bold;cursor:pointer}
+.odr-top button.on{background:var(--primary);color:#fff}
+.odr-prog{height:12px;border-radius:6px;background:#e3e7f8;overflow:hidden;margin-bottom:12px}
+.odr-prog i{display:block;height:100%;width:0;background:#f0b44c}
+.odr-text{background:#fff;border-radius:16px;padding:16px 18px;font-size:clamp(21px,3vw,28px);line-height:2.1;font-family:"Helvetica Neue",Arial,sans-serif;color:#8a8a7e;text-align:left;min-height:300px}
+.odr-text .r{color:#111;background:#ffe08a;border-radius:4px}
+.odr-text .ew{cursor:pointer;border-radius:4px}
+.odr-text .pick{outline:3px solid var(--primary)}
+.odr-pop{min-height:84px;margin:8px 0;border-radius:16px;padding:10px 16px;border:3px solid var(--primary);background:#f5f7fd;font-size:18px;line-height:1.6;text-align:left;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.odr-pop.hidden,.odr-end.hidden{display:none}
+.odr-pop b{font-size:26px;font-family:"Helvetica Neue",Arial,sans-serif}
+.odr-pop .odr-x{margin-left:auto;min-height:40px}
+.odr-end{text-align:center;padding:16px;background:#fff;border-radius:16px;margin-top:10px}
+.odr-endh{font-size:24px;font-weight:bold;color:var(--primary);margin-bottom:6px;font-family:"Helvetica Neue",Arial,sans-serif}
+.odr-btns{display:flex;gap:12px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.odr-help{font-size:13px;color:var(--text-sub);text-align:right;margin-top:6px}
+</style>
+
 <div class="screen" id="screen-progress">
   <div class="screen-title">📊 学習ダッシュボード</div>
 <div class="three-col"><div class="col">
@@ -1693,6 +1783,7 @@ function go(name) {
   if (name==='weakwords') wwUpdate();
   if (name==='timeatk')   taInit();
   if (name==='drill')     drBooks();
+  if (name==='ondoku')    odOpen();
   if (name==='typing')    typingOpen();
   if (name==='wordlist')  { wlCurrentFilter='all'; document.querySelectorAll('.wl-filter-btn').forEach((b,i)=>b.classList.toggle('active',i===0)); wlRender(); }
   const badge = $('char-badge');
@@ -1708,6 +1799,7 @@ function go(name) {
 // ────────────────────────────────────────────────────────────
 function homeUpdate() {
   $('h-drill-btn').classList.toggle('hidden', !DRILL_BOOKS[currentGrade]);
+  $('h-ondoku-btn').classList.toggle('hidden', currentGrade !== '4');
   const lc = S.learned.size, total = getActiveVocab().length;
   const pct = Math.round(lc/total*100);
   $('h-stars').textContent  = S.stars;
@@ -2912,6 +3004,244 @@ function drPrint(n) {
 // ────────────────────────────────────────────────────────────
 // SPEECH SYNTHESIS
 // ────────────────────────────────────────────────────────────
+// ────────────────────────────────────────────────────────────
+// 音読（4級）: 原稿を声に出して読み、音読チェックと確認問題をする
+// ────────────────────────────────────────────────────────────
+const OD = { data: null, cur: null, answered: false };
+const OD_KEY = 'eitango_ondoku_4';
+function odStore() { try { return JSON.parse(localStorage.getItem(OD_KEY)) || {}; } catch (e) { return {}; } }
+function odSave(st) { localStorage.setItem(OD_KEY, JSON.stringify(st)); }
+function odShow(id) { ['od-list', 'od-week', 'od-quiz'].forEach(x => $(x).classList.toggle('hidden', x !== id)); }
+async function odOpen() {
+  if (!OD.data) {
+    $('od-cards').textContent = 'よみこみ中…';
+    try { OD.data = await EitanLock.json('drill-ondoku-4'); }
+    catch (e) { $('od-cards').textContent = '音読の文を読みこめませんでした。Wi-Fiを確かめて、もう一度ひらいてね。'; return; }
+  }
+  odList();
+}
+function odList() {
+  odShow('od-list'); OD.cur = null;
+  const st = odStore();
+  $('od-lead').innerHTML = '📘 ' + OD.data.title + '<br>1. 重要語句を日本語で確認 → 2. 声に出して3回音読 → 3. 確認問題 → 4. チェック！';
+  $('od-cards').innerHTML = OD.data.weeks.map((w, i) => {
+    const s = st[w.id] || {}, d = (s.days || []).filter(Boolean).length;
+    const q = s.quiz === undefined ? '' : s.quiz ? '⭐ 正解' : '📝 もういちど';
+    return `<button class="dr-set" onclick="odWeek(${i})"><div>Week ${w.id}：${w.title}<br><small>${w.ja}</small></div><span>音読 ${d}/3 ${q}</span></button>`;
+  }).join('');
+}
+function odWeek(i) {
+  OD.cur = i;
+  const w = OD.data.weeks[i], s = odStore()[w.id] || {};
+  odShow('od-week');
+  $('od-wtitle').textContent = `Week ${w.id}：${w.title}`;
+  $('od-tag').textContent = w.ja + '　｜　' + w.tag;
+  $('od-passage').textContent = w.passage;
+  $('od-keys').innerHTML = w.keys.map(([e, j]) => `<li>${e}（${j}）</li>`).join('');
+  $('od-checks').innerHTML = [1, 2, 3].map(d => `<label><input type="checkbox" ${(s.days || [])[d - 1] ? 'checked' : ''} onchange="odDay(${d - 1}, this.checked)">${d}日目</label>`).join('');
+  scrollTo(0, 0);
+}
+function odDay(k, on) {
+  const st = odStore(), w = OD.data.weeks[OD.cur], s = st[w.id] || (st[w.id] = {});
+  s.days = s.days || [false, false, false];
+  s.days[k] = on;
+  odSave(st);
+}
+function odSpeak() {
+  const w = OD.data.weeks[OD.cur];
+  speakText(w.passage.replace(/^[A-Za-z ]+:\s*/gm, '').replace(/\|/g, '').replace(/\(\s*\)/g, ' '));
+}
+function odQuiz() {
+  odShow('od-quiz');
+  const w = OD.data.weeks[OD.cur], q = w.q;
+  OD.answered = false;
+  $('od-qname').textContent = `Week ${w.id}　確認問題`;
+  $('od-q').textContent = q.text;
+  $('od-fb').classList.add('hidden');
+  $('od-choices').innerHTML = q.choices.map((c, n) => `<button class="qc" onclick="odAns(${n})">${c}</button>`).join('');
+  scrollTo(0, 0);
+}
+function odAns(n) {
+  if (OD.answered) return;
+  OD.answered = true;
+  const w = OD.data.weeks[OD.cur], ok = n === w.q.ans - 1;
+  [...$('od-choices').children].forEach((b, i) => {
+    b.disabled = true;
+    if (i === w.q.ans - 1) b.classList.add('correct');
+    else if (i === n) b.classList.add('wrong');
+  });
+  if (ok) playCorrect();
+  const st = odStore(), s = st[w.id] || (st[w.id] = {});
+  s.quiz = ok;
+  odSave(st);
+  $('od-fb').innerHTML = (ok ? '✅ せいかい！' : '❌ ざんねん…') + `<br>こたえ：${w.q.choices[w.q.ans - 1]}`;
+  $('od-fb').classList.remove('hidden');
+}
+function odBack() {
+  if (!$('od-quiz').classList.contains('hidden')) odWeek(OD.cur);
+  else if (!$('od-week').classList.contains('hidden')) odList();
+  else go('home');
+}
+
+// ────────────────────────────────────────────────────────────
+// 流し読み（音読の英文）: 読む速さで単語の色が進む。音声は文ごとに読む。単語にタッチすると意味が出る
+// （kidomonews の流し読みと同じ作り。英語の流し読みは記録を付けない）
+// ────────────────────────────────────────────────────────────
+const OR_SPEED = [['ゆっくり', 200, 0.8], ['ふつう', 280, 1], ['はやい', 380, 1.25]];  // 1分間の字数, 音声の速さ
+const OR = { speed: 1, voice: true, paused: false, hold: false, done: false, units: [], segEnd: [], pos: 0, acc: 0, last: 0, said: -1, hush: true, limit: 0, timer: null, dict: null, picks: [] };
+const orSy = (typeof speechSynthesis === 'undefined') ? null : speechSynthesis;
+let orNow = null, orPrimed = false, orWait = 0;
+const orNorm = w => w.toLowerCase().replace(/’/g, "'").replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
+function orPickVoice() {
+  const v = orSy.getVoices().filter(x => x.lang.toLowerCase().startsWith('en'));
+  return v.find(x => /samantha/i.test(x.name)) || v.find(x => /en.US/i.test(x.lang) && x.localService) || v.find(x => x.localService) || v[0];
+}
+function orSpeak(text, rate, cb) {
+  if (!orSy) { cb && cb(); return; }
+  const u = orNow = new SpeechSynthesisUtterance(text), v = orPickVoice();
+  u.lang = 'en-US'; if (v) u.voice = v; u.rate = rate; u.volume = 1;
+  const end = () => { if (orNow === u) { orNow = null; cb && cb(); } };
+  u.onend = end; u.onerror = end;
+  orSy.speak(u);
+}
+function orCancel() { if (!orSy || !orNow) return; orNow = null; orSy.cancel(); orWait = performance.now() + 250; }
+function orPrime() { if (orPrimed || !orSy) return false; orPrimed = true; orSpeak("Let's start.", 1, () => { OR.hush = true; }); return true; }
+// 単語の意味: 本文の重要語句 ＋ 4級の単語
+function orDict() {
+  if (OR.dict) return OR.dict;
+  const d = {};
+  (V || []).forEach(x => { const k = orNorm(x.w || ''); if (k && !d[k]) d[k] = (x.m || []).slice(0, 2).join('、'); });
+  OD.data.weeks[OD.cur].keys.forEach(([e, j]) => { const k = e.toLowerCase().replace(/[〜~]/g, '').replace(/\s+/g, ' ').trim(); if (/^[a-z' ]+$/.test(k)) d[k] = j; });
+  return OR.dict = d;
+}
+function orFind(i) {
+  const words = OR.units.map(x => x.say), n = words.map(orNorm), d = orDict();
+  for (let len = 5; len >= 1; len--)
+    for (let a = Math.max(0, i - len + 1); a <= i && a + len <= n.length; a++) {
+      if (words.slice(a, a + len - 1).some(w => /[,.!?:;]["”]?$/.test(w))) continue;
+      const key = n.slice(a, a + len).join(' ');
+      if (key && Object.hasOwn(d, key)) return { from: a, len, m: d[key] };
+    }
+  return null;
+}
+function odrGoScreen(id) { document.querySelectorAll('.screen').forEach(x => x.classList.remove('active')); $(id).classList.add('active'); }
+function odrStart() {
+  const w = OD.data.weeks[OD.cur];
+  orCancel(); clearInterval(OR.timer);
+  OR.speed = +(localStorage.getItem('eitango_ondoku_speed') ?? 1);
+  OR.voice = !!orSy && localStorage.getItem('eitango_ondoku_voice') !== '0';
+  OR.paused = false; OR.hold = false; OR.done = false; OR.pos = 0; OR.acc = 0; OR.said = -1; OR.hush = true; OR.limit = 0; OR.picks = [];
+  // 本文をページ（1つのまとまり）にして、単語ごとの部品にする。行が変わるところで改行
+  const box = $('odr-text'); box.replaceChildren(); OR.units = []; OR.dict = null;
+  w.passage.split('\n').forEach((line, li) => {
+    if (li) box.append(document.createElement('br'));
+    const toks = line.match(/\S+\s*/g) || [];
+    toks.forEach((t, ti) => {
+      const el = document.createElement('span'); el.className = 'ew'; el.textContent = t;
+      const say = t.trim(), end = /[,.!?:;]["”]?$/.test(say) || ti === toks.length - 1;
+      const idx = OR.units.length;
+      el.addEventListener('click', () => odrTap(idx));
+      OR.units.push({ el, say, n: end ? 5 : 2.8, end });
+      box.append(el);
+    });
+  });
+  // 声を出す区切り（「、」「。」と行の終わり）
+  let a = 0; OR.segEnd = OR.units.map(() => 0);
+  OR.units.forEach((u, i) => { if (u.end || i === OR.units.length - 1) { for (let j = a; j <= i; j++) OR.segEnd[j] = i; a = i + 1; } });
+  $('odr-name').textContent = `Week ${w.id}：${w.title}`;
+  $('odr-prog').style.width = '0%';
+  $('odr-pop').classList.add('hidden'); $('odr-pop').replaceChildren();
+  $('odr-end').classList.add('hidden');
+  odrRenderTop();
+  odrGoScreen('screen-odread');
+  scrollTo(0, 0);
+  if (OR.voice && orPrime()) { OR.hush = false; OR.limit = performance.now() + 3500; }
+  OR.last = performance.now();
+  OR.timer = setInterval(odrTick, 40);
+}
+function odrRenderTop() {
+  $('odr-speed').innerHTML = OR_SPEED.map(([l], i) => `<button class="${i === OR.speed ? 'on' : ''}" aria-pressed="${i === OR.speed}" onclick="odrSpeed(${i})">${l}</button>`).join('');
+  $('odr-voice').textContent = OR.voice ? '🔊 音声：入' : '🔇 音声：切';
+  $('odr-voice').classList.toggle('on', OR.voice);
+  $('odr-voice').hidden = !orSy;
+  $('odr-pause').textContent = OR.paused ? '▶ つづける' : '⏸ とめる';
+  $('odr-pause').classList.toggle('on', OR.paused);
+}
+function odrSpeed(i) { OR.speed = i; localStorage.setItem('eitango_ondoku_speed', i); odrRenderTop(); }
+function odrToggleVoice() {
+  OR.voice = !OR.voice; localStorage.setItem('eitango_ondoku_voice', OR.voice ? '1' : '0');
+  orCancel(); OR.hush = true; OR.said = OR.pos - 1; odrRenderTop();
+  if (OR.voice) orPrime();
+}
+function odrPause() {
+  OR.paused = !OR.paused; orCancel(); OR.said = OR.pos - 1; OR.hush = true;
+  odrRenderTop();
+}
+function odrSay(i) {
+  OR.said = OR.segEnd[i];
+  const t = OR.units.slice(i, OR.said + 1).map(x => x.say).join(' ');
+  OR.hush = false; OR.limit = performance.now() + 2500 + t.length * 120;
+  orSpeak(t, OR_SPEED[OR.speed][2] * 0.85, () => { OR.hush = true; });
+}
+function odrTick() {
+  const now = performance.now(), dt = Math.min(now - OR.last, 1000);
+  OR.last = now;
+  if (OR.paused || OR.hold || OR.done) return;
+  if (OR.voice && !OR.hush && now > OR.limit) OR.hush = true;
+  if (OR.voice && now < orWait) return;
+  OR.acc += dt / 6e4 * OR_SPEED[OR.speed][1];
+  while (OR.pos < OR.units.length) {
+    const u = OR.units[OR.pos];
+    if (OR.voice && OR.pos > OR.said) { if (!OR.hush) { OR.acc = 0; return; } odrSay(OR.pos); OR.acc = 0; }
+    const jump = OR.voice && OR.hush && OR.pos <= OR.said;
+    if (!jump && OR.acc < u.n) return;
+    if (!jump) OR.acc -= u.n;
+    u.el.classList.add('r');
+    OR.pos++;
+    $('odr-prog').style.width = (OR.pos / OR.units.length * 100) + '%';
+  }
+  if (OR.voice && !OR.hush) return;
+  if (OR.acc < 4) return;
+  odrEnd();
+}
+function odrEnd() {
+  OR.done = true; orCancel(); clearInterval(OR.timer);
+  $('odr-prog').style.width = '100%';
+  $('odr-end').classList.remove('hidden');
+}
+function odrClose() {
+  OR.hold = false;
+  OR.picks.forEach(el => el.classList.remove('pick')); OR.picks = [];
+  $('odr-pop').classList.add('hidden'); $('odr-pop').replaceChildren();
+  orCancel(); OR.hush = true; OR.said = OR.pos - 1; OR.last = performance.now();
+}
+function odrTap(i) {
+  if (OR.hold) odrClose();
+  const f = orFind(i);
+  if (!f) return;
+  OR.hold = true; orCancel(); OR.said = OR.pos - 1; OR.hush = true;
+  OR.picks = OR.units.slice(f.from, f.from + f.len).map(x => x.el);
+  OR.picks.forEach(el => el.classList.add('pick'));
+  const word = OR.units.slice(f.from, f.from + f.len).map(x => x.say).join(' ').replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '');
+  const pop = $('odr-pop'); pop.classList.remove('hidden');
+  pop.replaceChildren();
+  const b = document.createElement('b'); b.lang = 'en'; b.textContent = word;
+  const sp = document.createElement('button'); sp.className = 'btn dr-spk-big'; sp.textContent = '🔊'; sp.setAttribute('aria-label', '発音を聞く');
+  sp.onclick = () => orSpeak(word, 0.8, null);
+  const m = document.createElement('span'); m.textContent = f.m;
+  const x = document.createElement('button'); x.className = 'btn odr-x'; x.textContent = '✕'; x.setAttribute('aria-label', 'とじる'); x.onclick = odrClose;
+  pop.append(b, sp, m, x);
+  if (OR.voice) orSpeak(word, 0.8, null);
+}
+function odrBack() {
+  orCancel(); clearInterval(OR.timer); OR.done = true;
+  odrGoScreen('screen-ondoku'); odWeek(OD.cur);
+}
+function odrQuiz() {
+  orCancel(); clearInterval(OR.timer); OR.done = true;
+  odrGoScreen('screen-ondoku'); odQuiz();
+}
+
 function speakWord() {
   const word = S.fc.deck && S.fc.deck[S.fc.idx] ? S.fc.deck[S.fc.idx].w : null;
   if (!word || !window.speechSynthesis) return;
