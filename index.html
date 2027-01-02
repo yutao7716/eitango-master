@@ -1361,7 +1361,7 @@
     <div id="od-tag" style="font-size:12px;color:var(--text-sub);margin-bottom:8px;"></div>
     <div id="od-passage" class="od-passage"></div>
     <div class="od-keys"><b>じゅうよう語句</b><ul id="od-keys"></ul></div>
-    <div class="od-row"><button class="btn dr-spk-big" onclick="odSpeak()">🔊 きく</button> <button class="btn btn-primary odr-go" onclick="odrStart()">🏃 流し読み</button></div>
+    <div class="od-row"><span id="od-speed" class="odr-top"></span><button class="btn dr-spk-big" id="od-listen" onclick="odSpeak()">🔊 きく</button> <button class="btn btn-primary odr-go" onclick="odrStart()">🏃 流し読み</button></div>
     <div class="od-checks"><span style="font-weight:bold;">音読チェック：</span><span id="od-checks"></span></div>
     <button class="btn btn-primary btn-block" onclick="odQuiz()">確認問題へ →</button>
   </div>
@@ -1379,7 +1379,8 @@
 .od-passage{font-size:19px;line-height:1.9;background:#fff;border-radius:16px;padding:14px 16px;white-space:pre-line;text-align:left;font-family:"Helvetica Neue",Arial,sans-serif;margin-bottom:10px}
 .od-keys{font-size:14px;line-height:1.7;margin-bottom:8px}
 .od-keys ul{margin:4px 0 0 18px;padding:0}
-.od-row{display:flex;justify-content:flex-end;margin-bottom:6px}
+.od-row{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+#od-speed{display:flex;gap:6px;margin:0 auto 0 0}
 .dr-spk-big{min-height:40px;padding:6px 16px;background:#e3e7f8;color:var(--primary)}
 .od-checks{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;margin:12px 0}
 .od-checks label{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:bold;font-size:14px}
@@ -1772,6 +1773,7 @@ window.addEventListener('message', e => {
 // NAVIGATION
 // ────────────────────────────────────────────────────────────
 function go(name) {
+  if (OD.playing || (OR.timer && !OR.done)) odStop();   // 画面を移ったら声を止める
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('screen-'+name).classList.add('active');
@@ -3021,6 +3023,7 @@ async function odOpen() {
   odList();
 }
 function odList() {
+  odStop();
   odShow('od-list'); OD.cur = null;
   const st = odStore();
   $('od-lead').innerHTML = '📘 ' + OD.data.title + '<br>1. 重要語句を日本語で確認 → 2. 声に出して3回音読 → 3. 確認問題 → 4. チェック！';
@@ -3031,6 +3034,7 @@ function odList() {
   }).join('');
 }
 function odWeek(i) {
+  odStop(); odRenderSpeed();
   OD.cur = i;
   const w = OD.data.weeks[i], s = odStore()[w.id] || {};
   odShow('od-week');
@@ -3048,10 +3052,14 @@ function odDay(k, on) {
   odSave(st);
 }
 function odSpeak() {
+  if (OD.playing) { odStop(); return; }
+  if (!orSy) return;
   const w = OD.data.weeks[OD.cur];
-  speakText(w.passage.replace(/^[A-Za-z ]+:\s*/gm, '').replace(/\|/g, '').replace(/\(\s*\)/g, ' '));
+  odStop(); OD.playing = true; $('od-listen').textContent = '⏹ とめる';
+  orSpeak(w.passage.replace(/^[A-Za-z ]+:\s*/gm, '').replace(/\|/g, '').replace(/\(\s*\)/g, ' '), OR_SPEED[odSpeedGet()][2], odStop);
 }
 function odQuiz() {
+  odStop();
   odShow('od-quiz');
   const w = OD.data.weeks[OD.cur], q = w.q;
   OD.answered = false;
@@ -3087,25 +3095,28 @@ function odBack() {
 // 流し読み（音読の英文）: 読む速さで単語の色が進む。音声は文ごとに読む。単語にタッチすると意味が出る
 // （kidomonews の流し読みと同じ作り。英語の流し読みは記録を付けない）
 // ────────────────────────────────────────────────────────────
-const OR_SPEED = [['ゆっくり', 200, 0.8], ['ふつう', 280, 1], ['はやい', 380, 1.25]];  // 1分間の字数, 音声の速さ
-const OR = { speed: 1, voice: true, paused: false, hold: false, done: false, units: [], segEnd: [], pos: 0, acc: 0, last: 0, said: -1, hush: true, limit: 0, timer: null, dict: null, picks: [] };
+const OR_SPEED = [['ゆっくり', 180, 0.6], ['ふつう', 260, 0.75], ['はやい', 360, 0.95]];  // 音声なしの1分間の字数, 音声の速さ
+const OR = { speed: 1, voice: true, paused: false, hold: false, done: false, units: [], segEnd: [], pos: 0, acc: 0, last: 0, said: -1, hush: true, limit: 0, timer: null, dict: null, picks: [], t0: 0, bnd: false, hasBnd: false, off: [] };
 const orSy = (typeof speechSynthesis === 'undefined') ? null : speechSynthesis;
-let orNow = null, orPrimed = false, orWait = 0;
+let orNow = null, orWait = 0;
 const orNorm = w => w.toLowerCase().replace(/’/g, "'").replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
 function orPickVoice() {
   const v = orSy.getVoices().filter(x => x.lang.toLowerCase().startsWith('en'));
   return v.find(x => /samantha/i.test(x.name)) || v.find(x => /en.US/i.test(x.lang) && x.localService) || v.find(x => x.localService) || v[0];
 }
-function orSpeak(text, rate, cb) {
+function orSpeak(text, rate, cb, ev) {
   if (!orSy) { cb && cb(); return; }
   const u = orNow = new SpeechSynthesisUtterance(text), v = orPickVoice();
   u.lang = 'en-US'; if (v) u.voice = v; u.rate = rate; u.volume = 1;
   const end = () => { if (orNow === u) { orNow = null; cb && cb(); } };
   u.onend = end; u.onerror = end;
+  if (ev) {
+    u.onstart = () => { if (orNow === u) ev.start(); };
+    u.onboundary = e => { if (orNow === u && (!e.name || e.name === 'word')) ev.word(e.charIndex); };
+  }
   orSy.speak(u);
 }
 function orCancel() { if (!orSy || !orNow) return; orNow = null; orSy.cancel(); orWait = performance.now() + 250; }
-function orPrime() { if (orPrimed || !orSy) return false; orPrimed = true; orSpeak("Let's start.", 1, () => { OR.hush = true; }); return true; }
 // 単語の意味: 本文の重要語句 ＋ 4級の単語
 function orDict() {
   if (OR.dict) return OR.dict;
@@ -3127,8 +3138,8 @@ function orFind(i) {
 function odrGoScreen(id) { document.querySelectorAll('.screen').forEach(x => x.classList.remove('active')); $(id).classList.add('active'); }
 function odrStart() {
   const w = OD.data.weeks[OD.cur];
-  orCancel(); clearInterval(OR.timer);
-  OR.speed = +(localStorage.getItem('eitango_ondoku_speed') ?? 1);
+  odStop();   // 「きく」の声を止めて、最初から流す
+  OR.speed = odSpeedGet();
   OR.voice = !!orSy && localStorage.getItem('eitango_ondoku_voice') !== '0';
   OR.paused = false; OR.hold = false; OR.done = false; OR.pos = 0; OR.acc = 0; OR.said = -1; OR.hush = true; OR.limit = 0; OR.picks = [];
   // 本文をページ（1つのまとまり）にして、単語ごとの部品にする。行が変わるところで改行
@@ -3155,54 +3166,98 @@ function odrStart() {
   odrRenderTop();
   odrGoScreen('screen-odread');
   scrollTo(0, 0);
-  if (OR.voice && orPrime()) { OR.hush = false; OR.limit = performance.now() + 3500; }
+  OR.hasBnd = false;
+  if (OR.voice) odrSay(0);   // タップの中で読み始める（iPadで声が出るように）
   OR.last = performance.now();
   OR.timer = setInterval(odrTick, 40);
 }
+function odSpeedGet() { const n = +(localStorage.getItem('eitango_ondoku_speed') ?? 1); return OR_SPEED[n] ? n : 1; }
+function odSpeedHtml(fn) { return OR_SPEED.map(([l], i) => `<button class="${i === OR.speed ? 'on' : ''}" aria-pressed="${i === OR.speed}" onclick="${fn}(${i})">${l}</button>`).join(''); }
+function odRenderSpeed() { OR.speed = odSpeedGet(); $('od-speed').innerHTML = odSpeedHtml('odSpeed'); }
+function odSpeed(i) {
+  localStorage.setItem('eitango_ondoku_speed', i);
+  const playing = OD.playing;
+  odStop(); odRenderSpeed();
+  if (playing) odSpeak();   // 読んでいる途中なら、新しい速さで最初から
+}
+// 読み上げと流し読みをすべて止める
+function odStop() {
+  OD.playing = false;
+  if ($('od-listen')) $('od-listen').textContent = '🔊 きく';
+  clearInterval(OR.timer); OR.done = true;
+  orNow = null; if (orSy) orSy.cancel();
+}
 function odrRenderTop() {
-  $('odr-speed').innerHTML = OR_SPEED.map(([l], i) => `<button class="${i === OR.speed ? 'on' : ''}" aria-pressed="${i === OR.speed}" onclick="odrSpeed(${i})">${l}</button>`).join('');
+  $('odr-speed').innerHTML = odSpeedHtml('odrSpeed');
   $('odr-voice').textContent = OR.voice ? '🔊 音声：入' : '🔇 音声：切';
   $('odr-voice').classList.toggle('on', OR.voice);
   $('odr-voice').hidden = !orSy;
   $('odr-pause').textContent = OR.paused ? '▶ つづける' : '⏸ とめる';
   $('odr-pause').classList.toggle('on', OR.paused);
 }
-function odrSpeed(i) { OR.speed = i; localStorage.setItem('eitango_ondoku_speed', i); odrRenderTop(); }
+function odrSpeed(i) {
+  OR.speed = i; localStorage.setItem('eitango_ondoku_speed', i); odrRenderTop();
+  orCancel(); OR.hush = true; OR.said = OR.pos - 1;   // 今の単語から新しい速さで読む
+}
+function odrResume() { if (OR.voice && !OR.paused && !OR.hold && !OR.done && OR.pos < OR.units.length) odrSay(OR.pos); }
 function odrToggleVoice() {
   OR.voice = !OR.voice; localStorage.setItem('eitango_ondoku_voice', OR.voice ? '1' : '0');
-  orCancel(); OR.hush = true; OR.said = OR.pos - 1; odrRenderTop();
-  if (OR.voice) orPrime();
+  orCancel(); OR.hush = true; OR.said = OR.pos - 1; OR.acc = 0; odrRenderTop();
+  odrResume();
 }
 function odrPause() {
   OR.paused = !OR.paused; orCancel(); OR.said = OR.pos - 1; OR.hush = true;
   odrRenderTop();
+  odrResume();
 }
+// k番目の単語まで色を付ける
+function odrMark(k) {
+  while (OR.pos <= k && OR.pos < OR.units.length) { OR.units[OR.pos].el.classList.add('r'); OR.pos++; }
+  $('odr-prog').style.width = (OR.pos / OR.units.length * 100) + '%';
+}
+// i番目の単語から区切りの終わりまで読む。色は声の位置に合わせて進める
 function odrSay(i) {
   OR.said = OR.segEnd[i];
-  const t = OR.units.slice(i, OR.said + 1).map(x => x.say).join(' ');
-  OR.hush = false; OR.limit = performance.now() + 2500 + t.length * 120;
-  orSpeak(t, OR_SPEED[OR.speed][2] * 0.85, () => { OR.hush = true; });
+  let t = ''; OR.off = [];
+  for (let k = i; k <= OR.said; k++) { OR.off.push([t.length, k]); t += OR.units[k].say + ' '; }
+  t = t.trim();
+  const rate = OR_SPEED[OR.speed][2], wait = 4000 + t.length * 120 / rate;
+  OR.hush = false; OR.t0 = 0; OR.bnd = false; OR.limit = performance.now() + wait;
+  orSpeak(t, rate, () => { OR.hush = true; }, {
+    start: () => { OR.t0 = performance.now(); OR.limit = OR.t0 + wait; odrMark(i); },
+    word: c => {                       // 声が今どの単語かを知らせてくれる
+      OR.bnd = OR.hasBnd = true; OR.limit = performance.now() + wait;
+      let k = i; OR.off.forEach(([o, n]) => { if (o <= c) k = n; });
+      odrMark(k);
+    }
+  });
 }
 function odrTick() {
   const now = performance.now(), dt = Math.min(now - OR.last, 1000);
   OR.last = now;
   if (OR.paused || OR.hold || OR.done) return;
-  if (OR.voice && !OR.hush && now > OR.limit) OR.hush = true;
-  if (OR.voice && now < orWait) return;
+  if (OR.voice) {
+    if (now < orWait) return;
+    if (!OR.hush && now <= OR.limit) {
+      // 声の位置を知らせない端末では、読み始めからの時間で色を進める
+      if (!OR.hasBnd && OR.t0 && now - OR.t0 > 900) {
+        const c = (now - OR.t0) / 1000 * 13 * OR_SPEED[OR.speed][2];
+        let k = -1; OR.off.forEach(([o, n]) => { if (o <= c) k = n; });
+        if (k >= 0) odrMark(k);
+      }
+      return;
+    }
+    if (OR.pos <= OR.said) odrMark(OR.said);
+    if (OR.pos >= OR.units.length) odrEnd(); else odrSay(OR.pos);
+    return;
+  }
   OR.acc += dt / 6e4 * OR_SPEED[OR.speed][1];
   while (OR.pos < OR.units.length) {
-    const u = OR.units[OR.pos];
-    if (OR.voice && OR.pos > OR.said) { if (!OR.hush) { OR.acc = 0; return; } odrSay(OR.pos); OR.acc = 0; }
-    const jump = OR.voice && OR.hush && OR.pos <= OR.said;
-    if (!jump && OR.acc < u.n) return;
-    if (!jump) OR.acc -= u.n;
-    u.el.classList.add('r');
-    OR.pos++;
-    $('odr-prog').style.width = (OR.pos / OR.units.length * 100) + '%';
+    if (OR.acc < OR.units[OR.pos].n) return;
+    OR.acc -= OR.units[OR.pos].n;
+    odrMark(OR.pos);
   }
-  if (OR.voice && !OR.hush) return;
-  if (OR.acc < 4) return;
-  odrEnd();
+  if (OR.acc >= 4) odrEnd();
 }
 function odrEnd() {
   OR.done = true; orCancel(); clearInterval(OR.timer);
